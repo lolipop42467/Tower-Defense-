@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://5ug2rr60ht65"]
+
+[ext_resource type="Script" uid="uid://cf01qsmgjj4av" path="res://mob.gd" id="1_dy6sc"]
+[ext_resource type="Texture2D" uid="uid://bw3afmg6i7kuy" path="res://IMG_3148-removebg-preview.png" id="2_nokgg"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_emvg2"]
+radius = 61.03278
+
+[node name="Mob" type="PathFollow2D" unique_id=1053448164]
+position = Vector2(-2, -2)
+rotates = false
+loop = false
+script = ExtResource("1_dy6sc")
+
+[node name="Hurtbox" type="Area2D" parent="." unique_id=146702177]
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=1010183639]
+position = Vector2(1, -8)
+shape = SubResource("CircleShape2D_emvg2")
+
+[node name="HealthBar" type="ProgressBar" parent="." unique_id=1872428951]
+offset_left = -36.0
+offset_top = -96.0
+offset_right = 38.0
+offset_bottom = -60.0
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=326367515]
+position = Vector2(7, -21)
+scale = Vector2(0.3457447, 0.27800828)
+texture = ExtResource("2_nokgg")

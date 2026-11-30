@@ -1,0 +1,95 @@
+[gd_scene format=3 uid="uid://dmfbfxsoj581g"]
+
+[ext_resource type="Script" uid="uid://dlb3pl2jpwk8q" path="res://main.gd" id="1_h2yge"]
+[ext_resource type="PackedScene" uid="uid://5ug2rr60ht65" path="res://mob.tscn" id="2_1bvp3"]
+[ext_resource type="PackedScene" uid="uid://dwq4m8wy88ci1" path="res://tower.tscn" id="3_lquwl"]
+[ext_resource type="Texture2D" uid="uid://bxscku12h51hj" path="res://BFjwi.png" id="4_1bvp3"]
+[ext_resource type="Script" uid="uid://c38h31n2wyyxj" path="res://wheel.gd" id="5_lquwl"]
+
+[sub_resource type="Curve2D" id="Curve2D_7mycd"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 1158.0706, 317.10718, 0, 0, 0, 0, 737.0705, 311.10718, 0, 0, 0, 0, 737.0705, 438.10718, 0, 0, 0, 0, 432.0705, 440.10718, 0, 0, 0, 0, 426.0705, 181.1072, 0, 0, 0, 0, 195.0705, 181.1072, 0, 0, 0, 0, 193.0705, 375.10718, 0, 0, 0, 0, 2.0704956, 383.10718)
+}
+point_count = 8
+
+[node name="Main" type="Node2D" unique_id=134154407]
+position = Vector2(-4, -15)
+script = ExtResource("1_h2yge")
+mob_scene = ExtResource("2_1bvp3")
+tower_scene = ExtResource("3_lquwl")
+tower_spacing = 90.0
+
+[node name="Background" type="Sprite2D" parent="." unique_id=552846031]
+position = Vector2(582, 346.5)
+scale = Vector2(1.9233333, 1.6875)
+texture = ExtResource("4_1bvp3")
+
+[node name="Path2D" type="Path2D" parent="." unique_id=1889508281]
+position = Vector2(-1.0704956, -0.10719299)
+curve = SubResource("Curve2D_7mycd")
+
+[node name="Line2D" type="Line2D" parent="Path2D" unique_id=863172125]
+visible = false
+rotation = -0.7853982
+points = PackedVector2Array(-262.36258, 266.70493, -128.71938, 407.41916, 13.409079, 263.8765, 183.82184, 434.28925, -9.218325, 617.4299, 209.27765, 831.6833, 299.78738, 738.34515, 597.4793, 1040.2798)
+
+[node name="SpawnTimer" type="Timer" parent="." unique_id=1592147275]
+wait_time = 2.0
+autostart = true
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=2067552030]
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HUD" unique_id=883464947]
+anchors_preset = -1
+anchor_left = 0.646
+anchor_top = 0.017
+anchor_right = 0.98600006
+anchor_bottom = 0.5
+offset_left = 10.807983
+offset_top = -11.016001
+offset_right = 11.12793
+offset_bottom = -9.0
+
+[node name="LivesLabel" type="Label" parent="HUD/VBoxContainer" unique_id=2097766862]
+layout_mode = 2
+
+[node name="CoinLabel" type="Label" parent="HUD/VBoxContainer" unique_id=976919212]
+layout_mode = 2
+
+[node name="ResultLabel" type="Label" parent="HUD/VBoxContainer" unique_id=195081943]
+layout_mode = 2
+text = "Spin to win a troop"
+
+[node name="PlaceTroopButton" type="Button" parent="HUD/VBoxContainer" unique_id=1033795730]
+layout_mode = 2
+text = "Place Won Troop"
+
+[node name="SpinButton" type="Button" parent="HUD/VBoxContainer" unique_id=230246723]
+layout_mode = 2
+text = "Spin (25 coins)"
+
+[node name="RouletteDisplay" type="Control" parent="HUD/VBoxContainer" unique_id=534148918]
+layout_mode = 2
+
+[node name="Wheel" type="Control" parent="HUD/VBoxContainer/RouletteDisplay" unique_id=1608145527]
+custom_minimum_size = Vector2(180, 180)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_top = 347.0
+offset_right = 100.0
+offset_bottom = 447.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("5_lquwl")
+
+[node name="Pointer" type="Label" parent="HUD/VBoxContainer/RouletteDisplay" unique_id=2049806862]
+layout_mode = 0
+offset_left = 238.0
+offset_top = 284.0
+offset_right = 278.0
+offset_bottom = 307.0
+text = "▼"
