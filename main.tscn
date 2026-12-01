@@ -2,9 +2,29 @@
 
 [ext_resource type="Script" uid="uid://dlb3pl2jpwk8q" path="res://main.gd" id="1_h2yge"]
 [ext_resource type="PackedScene" uid="uid://5ug2rr60ht65" path="res://mob.tscn" id="2_1bvp3"]
+[ext_resource type="Script" uid="uid://b228qbsoesmrh" path="res://tower.gd" id="3_272bh"]
 [ext_resource type="PackedScene" uid="uid://dwq4m8wy88ci1" path="res://tower.tscn" id="3_lquwl"]
 [ext_resource type="Texture2D" uid="uid://bxscku12h51hj" path="res://BFjwi.png" id="4_1bvp3"]
+[ext_resource type="Texture2D" uid="uid://eeq8xk850btr" path="res://tamba-removebg-preview.png" id="4_5vw27"]
 [ext_resource type="Script" uid="uid://c38h31n2wyyxj" path="res://wheel.gd" id="5_lquwl"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_emvg2"]
+radius = 72.0
+
+[sub_resource type="PackedScene" id="PackedScene_kek77"]
+_bundled = {
+"conn_count": 0,
+"conns": PackedInt32Array(),
+"editable_instances": [],
+"id_paths": [PackedInt32Array(), PackedInt32Array(), PackedInt32Array(), PackedInt32Array(), PackedInt32Array()],
+"names": PackedStringArray("Tower", "Node2D", "script", "FireTimer", "Timer", "Sprite2D", "Sprite2D", "position", "scale", "texture", "Node2D", "Node2D", "RangeArea", "Area2D", "collision_mask", "CollisionShape2D", "CollisionShape2D", "position", "shape"),
+"node_count": 6,
+"node_ids": PackedInt32Array(1734730020, 321086548, 1242479816, 643289640, 1311187523, 446116538),
+"node_paths": [NodePath("."), NodePath("."), NodePath("."), NodePath("."), NodePath("./RangeArea")],
+"nodes": PackedInt32Array(-1, -1, 1, 0, -1, 1, 2, 0, 0, 1073741824, 0, 4, 3, -1, 0, 0, 1073741825, 0, 6, 5, -1, 3, 7, 1, 8, 2, 9, 3, 0, 1073741826, 0, 11, 10, -1, 0, 0, 1073741827, 0, 13, 12, -1, 1, 14, 4, 0, 1073741828, 0, 16, 15, -1, 2, 17, 5, 18, 6, 0),
+"variants": [ExtResource("3_272bh"), Vector2(1.9999981, 30.999998), Vector2(0.6265862, 0.51935405), ExtResource("4_5vw27"), 2, Vector2(0, 1), SubResource("CircleShape2D_emvg2")],
+"version": 3
+}
 
 [sub_resource type="Curve2D" id="Curve2D_7mycd"]
 _data = {
@@ -16,7 +36,7 @@ point_count = 8
 position = Vector2(-4, -15)
 script = ExtResource("1_h2yge")
 mob_scene = ExtResource("2_1bvp3")
-tower_scene = ExtResource("3_lquwl")
+tower_scene = SubResource("PackedScene_kek77")
 tower_spacing = 90.0
 
 [node name="Background" type="Sprite2D" parent="." unique_id=552846031]
@@ -89,3 +109,6 @@ offset_top = 268.0
 offset_right = 277.0
 offset_bottom = 291.0
 text = "▼"
+
+[node name="base" parent="." unique_id=81635387 instance=ExtResource("3_lquwl")]
+position = Vector2(-35, 205)

@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://cppv6e735qqul"]
+
+[ext_resource type="Texture2D" uid="uid://bicj56tg0mjtk" path="res://IMG_5986-removebg-preview (1).png" id="1_rpg24"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_eckpa"]
+size = Vector2(208, 285)
+
+[node name="base" type="StaticBody2D" unique_id=81635387]
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1927885266]
+position = Vector2(80, 150)
+texture = ExtResource("1_rpg24")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1416928464]
+position = Vector2(68, 92.5)
+shape = SubResource("RectangleShape2D_eckpa")
