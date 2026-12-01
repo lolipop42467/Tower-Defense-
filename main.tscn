@@ -33,10 +33,6 @@ visible = false
 rotation = -0.7853982
 points = PackedVector2Array(-262.36258, 266.70493, -128.71938, 407.41916, 13.409079, 263.8765, 183.82184, 434.28925, -9.218325, 617.4299, 209.27765, 831.6833, 299.78738, 738.34515, 597.4793, 1040.2798)
 
-[node name="SpawnTimer" type="Timer" parent="." unique_id=1592147275]
-wait_time = 2.0
-autostart = true
-
 [node name="HUD" type="CanvasLayer" parent="." unique_id=2067552030]
 
 [node name="VBoxContainer" type="VBoxContainer" parent="HUD" unique_id=883464947]
@@ -72,7 +68,7 @@ text = "Spin (25 coins)"
 layout_mode = 2
 
 [node name="Wheel" type="Control" parent="HUD/VBoxContainer/RouletteDisplay" unique_id=1608145527]
-custom_minimum_size = Vector2(180, 180)
+custom_minimum_size = Vector2(220, 220)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -88,8 +84,8 @@ script = ExtResource("5_lquwl")
 
 [node name="Pointer" type="Label" parent="HUD/VBoxContainer/RouletteDisplay" unique_id=2049806862]
 layout_mode = 0
-offset_left = 238.0
-offset_top = 284.0
-offset_right = 278.0
-offset_bottom = 307.0
+offset_left = 237.0
+offset_top = 268.0
+offset_right = 277.0
+offset_bottom = 291.0
 text = "▼"
