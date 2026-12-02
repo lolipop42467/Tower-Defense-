@@ -3,10 +3,11 @@
 [ext_resource type="Script" uid="uid://dlb3pl2jpwk8q" path="res://main.gd" id="1_h2yge"]
 [ext_resource type="PackedScene" uid="uid://5ug2rr60ht65" path="res://mob.tscn" id="2_1bvp3"]
 [ext_resource type="Script" uid="uid://b228qbsoesmrh" path="res://tower.gd" id="3_272bh"]
-[ext_resource type="PackedScene" uid="uid://dwq4m8wy88ci1" path="res://tower.tscn" id="3_lquwl"]
 [ext_resource type="Texture2D" uid="uid://bxscku12h51hj" path="res://BFjwi.png" id="4_1bvp3"]
 [ext_resource type="Texture2D" uid="uid://eeq8xk850btr" path="res://tamba-removebg-preview.png" id="4_5vw27"]
 [ext_resource type="Script" uid="uid://c38h31n2wyyxj" path="res://wheel.gd" id="5_lquwl"]
+[ext_resource type="PackedScene" uid="uid://cppv6e735qqul" path="res://base.tscn" id="7_5vw27"]
+[ext_resource type="Script" uid="uid://dqayhu4tqq22d" path="res://base.gd" id="8_kek77"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_emvg2"]
 radius = 72.0
@@ -110,5 +111,6 @@ offset_right = 277.0
 offset_bottom = 291.0
 text = "▼"
 
-[node name="base" parent="." unique_id=81635387 instance=ExtResource("3_lquwl")]
-position = Vector2(-35, 205)
+[node name="base" parent="." unique_id=81635387 instance=ExtResource("7_5vw27")]
+position = Vector2(-108, 53)
+script = ExtResource("8_kek77")
