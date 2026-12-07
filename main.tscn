@@ -29,9 +29,9 @@ _bundled = {
 
 [sub_resource type="Curve2D" id="Curve2D_7mycd"]
 _data = {
-"points": PackedVector2Array(0, 0, 0, 0, 1158.0706, 317.10718, 0, 0, 0, 0, 737.0705, 311.10718, 0, 0, 0, 0, 737.0705, 438.10718, 0, 0, 0, 0, 432.0705, 440.10718, 0, 0, 0, 0, 426.0705, 181.1072, 0, 0, 0, 0, 195.0705, 181.1072, 0, 0, 0, 0, 193.0705, 375.10718, 0, 0, 0, 0, 2.0704956, 383.10718)
+"points": PackedVector2Array(0, 0, 0, 0, 1068.0706, 877.1072, 0, 0, 0, 0, 817.0705, 881.1072, 0, 0, 0, 0, 696.0705, 898.1072, 0, 0, 0, 0, 675.0705, 1241.1072, 0, 0, 0, 0, 408.0705, 1241.1072, 0, 0, 0, 0, 400.0705, 501.10718, 0, 0, 0, 0, 199.0705, 489.10718, 0, 0, 0, 0, 183.0705, 1061.1072, 0, 0, 0, 0, 7.0704956, 1053.1072)
 }
-point_count = 8
+point_count = 9
 
 [node name="Main" type="Node2D" unique_id=134154407]
 position = Vector2(-4, -15)
@@ -41,8 +41,8 @@ tower_scene = SubResource("PackedScene_kek77")
 tower_spacing = 90.0
 
 [node name="Background" type="Sprite2D" parent="." unique_id=552846031]
-position = Vector2(582, 346.5)
-scale = Vector2(1.9233333, 1.6875)
+position = Vector2(544.99994, 972.5)
+scale = Vector2(1.7999997, 4.8175)
 texture = ExtResource("4_1bvp3")
 
 [node name="Path2D" type="Path2D" parent="." unique_id=1889508281]
@@ -112,5 +112,5 @@ offset_bottom = 291.0
 text = "▼"
 
 [node name="base" parent="." unique_id=81635387 instance=ExtResource("7_5vw27")]
-position = Vector2(-108, 53)
+position = Vector2(-3, 1013)
 script = ExtResource("8_kek77")

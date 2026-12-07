@@ -1,0 +1,47 @@
+[gd_scene format=3 uid="uid://b2tkh6axabja8"]
+
+[ext_resource type="Texture2D" uid="uid://u4v54jlgcxqg" path="res://background.jpg" id="1_e4hpb"]
+[ext_resource type="FontFile" uid="uid://54ilgxfotgy0" path="res://The Wildeast.ttf" id="2_1yvcn"]
+[ext_resource type="Script" uid="uid://2k27muejqyr5" path="res://start.gd" id="3_x6rvy"]
+[ext_resource type="Script" uid="uid://btedle4uycqo3" path="res://quit.gd" id="4_1yvcn"]
+
+[node name="CanvasLayer" type="CanvasLayer" unique_id=162344163]
+
+[node name="Background" type="Sprite2D" parent="." unique_id=722288472]
+position = Vector2(1564.6874, 968.4063)
+scale = Vector2(4.3039117, 7.048484)
+texture = ExtResource("1_e4hpb")
+
+[node name="Label" type="Label" parent="." unique_id=1456008924]
+offset_left = 30.0
+offset_top = 605.0
+offset_right = 1072.0
+offset_bottom = 1166.0
+theme_override_fonts/font = ExtResource("2_1yvcn")
+theme_override_font_sizes/font_size = 90
+text = "Tower defence "
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="start" type="Button" parent="." unique_id=1896682986]
+offset_left = 338.0
+offset_top = 1537.0
+offset_right = 690.0
+offset_bottom = 1614.0
+theme_override_fonts/font = ExtResource("2_1yvcn")
+theme_override_font_sizes/font_size = 60
+text = "Start"
+script = ExtResource("3_x6rvy")
+
+[node name="quit" type="Button" parent="." unique_id=2140042168]
+offset_left = 333.0
+offset_top = 1726.0
+offset_right = 689.0
+offset_bottom = 1801.0
+theme_override_fonts/font = ExtResource("2_1yvcn")
+theme_override_font_sizes/font_size = 60
+text = "Quit"
+script = ExtResource("4_1yvcn")
+
+[connection signal="pressed" from="start" to="start" method="_on_pressed"]
+[connection signal="pressed" from="quit" to="quit" method="_on_pressed"]
