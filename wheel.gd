@@ -1,23 +1,7 @@
 extends Control
 
-# These names and weights must match main.gd.
-const TROOP_NAMES: Array[String] = [
-	"Scout",
-	"Ninja",
-	"Brute",
-	"Sniper",
-	"The Ruler"
-]
-
-# Total weight: 10,000. The Ruler is a 1-in-10,000 spin.
-const TROOP_WEIGHTS: Array[int] = [
-	5500,
-	2500,
-	1200,
-	799,
-	1
-]
-
+const TROOP_NAMES: Array[String] = ["Scout", "Ninja", "Brute", "Sniper", "The Ruler"]
+const TROOP_WEIGHTS: Array[int] = [5500, 2500, 1200, 799, 1]
 const TROOP_COLORS: Array[Color] = [
 	Color(0.2, 0.55, 0.9),
 	Color(0.2, 0.7, 0.35),
@@ -29,7 +13,7 @@ const TROOP_COLORS: Array[Color] = [
 const SPIN_SPEED: float = TAU * 2.0
 const EXTRA_TURNS: int = 5
 
-var is_spinning := false
+var is_spinning: bool = false
 
 func _ready() -> void:
 	resized.connect(_update_pivot)
@@ -59,32 +43,27 @@ func _draw() -> void:
 		var points := PackedVector2Array([center])
 
 		for step in range(25):
-			var part := float(step) / 24.0
-			var edge_angle := angle + slice_angle * part
-			points.append(
-				center + Vector2(cos(edge_angle), sin(edge_angle)) * radius
-			)
+			var edge_angle := angle + slice_angle * float(step) / 24.0
+			points.append(center + Vector2(cos(edge_angle), sin(edge_angle)) * radius)
 
 		draw_colored_polygon(points, TROOP_COLORS[i])
 
-		# Tiny-probability wedges are too narrow to fit a readable label.
-		if slice_angle >= 0.35:
+		if slice_angle > 0.35:
 			var middle_angle := angle + slice_angle * 0.5
 			var label_center := center + Vector2(
 				cos(middle_angle),
 				sin(middle_angle)
-			) * radius * 0.56
-
-			var font_size := 14 if slice_angle >= 0.7 else 10
+			) * radius * 0.55
+			var font_size := 14 if slice_angle > 0.7 else 10
 			var text := TROOP_NAMES[i]
-			var baseline := label_center.y + font.get_ascent(font_size) * 0.5
+			var text_width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 
 			draw_string(
 				font,
-				Vector2(label_center.x - 35.0, baseline),
+				Vector2(label_center.x - text_width * 0.5, label_center.y + font_size * 0.35),
 				text,
-				HORIZONTAL_ALIGNMENT_CENTER,
-				70.0,
+				HORIZONTAL_ALIGNMENT_LEFT,
+				-1,
 				font_size,
 				Color.WHITE
 			)
@@ -95,7 +74,6 @@ func _draw() -> void:
 			Color.WHITE,
 			2.0
 		)
-
 		angle += slice_angle
 
 	draw_circle(center, radius * 0.12, Color.WHITE)
@@ -105,7 +83,7 @@ func spin_to(winning_index: int) -> void:
 		return
 
 	if winning_index < 0 or winning_index >= TROOP_NAMES.size():
-		push_error("Wheel received an invalid winning index.")
+		push_error("Invalid wheel prize index.")
 		return
 
 	await get_tree().process_frame
@@ -118,17 +96,13 @@ func spin_to(winning_index: int) -> void:
 
 	var angle_before_winner := 0.0
 	for i in range(winning_index):
-		angle_before_winner += (
-			TAU * float(TROOP_WEIGHTS[i]) / float(total_weight)
-		)
+		angle_before_winner += TAU * float(TROOP_WEIGHTS[i]) / float(total_weight)
 
-	var winning_slice_angle := (
-		TAU * float(TROOP_WEIGHTS[winning_index]) / float(total_weight)
-	)
-	var winning_center_angle := -PI / 2.0 + angle_before_winner + winning_slice_angle * 0.5
+	var winning_slice_angle := TAU * float(TROOP_WEIGHTS[winning_index]) / float(total_weight)
+	var random_position_in_slice := randf_range(0.15, 0.85)
+	var landing_angle := -PI / 2.0 + angle_before_winner + winning_slice_angle * random_position_in_slice
 
-	# Rotate the winning slice center under the fixed pointer at the top.
-	var desired_rotation := -PI / 2.0 - winning_center_angle
+	var desired_rotation := -PI / 2.0 - landing_angle
 	var alignment := fposmod(desired_rotation - rotation, TAU)
 	var remaining_rotation := TAU * EXTRA_TURNS + alignment
 

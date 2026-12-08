@@ -5,6 +5,7 @@ extends Node2D
 @export var fire_interval: float = 0.8
 @export var attack_range: float = 135.0
 @export var troop_color: Color = Color.WHITE
+@export var troop_texture: Texture2D
 @export var uses_shuriken: bool = false
 
 @onready var range_area: Area2D = $RangeArea
@@ -13,10 +14,14 @@ extends Node2D
 @onready var sprite: Sprite2D = $Sprite2D
 
 var frozen_time: float = 0.0
-var active_projectiles: Array[Dictionary] = []
+var projectiles: Array[Dictionary] = []
 
 func _ready() -> void:
 	add_to_group("troops")
+
+	if troop_texture != null:
+		sprite.texture = troop_texture
+
 	sprite.modulate = troop_color
 
 	if range_shape.shape is CircleShape2D:
@@ -69,7 +74,7 @@ func _throw_shuriken(target: Node2D) -> void:
 	get_tree().current_scene.add_child(shuriken)
 	shuriken.global_position = global_position
 
-	active_projectiles.append({
+	projectiles.append({
 		"visual": shuriken,
 		"target": target,
 		"damage": damage,
@@ -77,30 +82,31 @@ func _throw_shuriken(target: Node2D) -> void:
 	})
 
 func _update_projectiles(delta: float) -> void:
-	for i in range(active_projectiles.size() - 1, -1, -1):
-		var projectile: Dictionary = active_projectiles[i]
+	for i in range(projectiles.size() - 1, -1, -1):
+		var projectile: Dictionary = projectiles[i]
 		var visual := projectile["visual"] as Polygon2D
 		var target = projectile["target"]
 
 		if not is_instance_valid(visual):
-			active_projectiles.remove_at(i)
+			projectiles.remove_at(i)
 			continue
 
 		if not is_instance_valid(target):
 			visual.queue_free()
-			active_projectiles.remove_at(i)
+			projectiles.remove_at(i)
 			continue
 
 		var target_position: Vector2 = target.global_position
 		var distance := visual.global_position.distance_to(target_position)
-		var move_distance: float = projectile["speed"] * delta
+		var move_distance: float = float(projectile["speed"]) * delta
 		visual.rotation += delta * 14.0
 
 		if distance <= move_distance:
 			if target.has_method("take_damage"):
-				target.take_damage(projectile["damage"])
+				target.take_damage(int(projectile["damage"]))
+
 			visual.queue_free()
-			active_projectiles.remove_at(i)
+			projectiles.remove_at(i)
 		else:
 			visual.global_position = visual.global_position.move_toward(
 				target_position,
