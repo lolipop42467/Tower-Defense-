@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://b2tkh6axabja8"]
 
-[ext_resource type="Texture2D" uid="uid://u4v54jlgcxqg" path="res://background.jpg" id="1_e4hpb"]
+[ext_resource type="Texture2D" uid="uid://cqpx0ptrdk2dq" path="res://Misty Forest Tower and Fences.png" id="1_1yvcn"]
 [ext_resource type="FontFile" uid="uid://54ilgxfotgy0" path="res://The Wildeast.ttf" id="2_1yvcn"]
 [ext_resource type="Script" uid="uid://2k27muejqyr5" path="res://start.gd" id="3_x6rvy"]
 [ext_resource type="Script" uid="uid://btedle4uycqo3" path="res://quit.gd" id="4_1yvcn"]
@@ -8,9 +8,9 @@
 [node name="CanvasLayer" type="CanvasLayer" unique_id=162344163]
 
 [node name="Background" type="Sprite2D" parent="." unique_id=722288472]
-position = Vector2(1564.6874, 968.4063)
-scale = Vector2(4.3039117, 7.048484)
-texture = ExtResource("1_e4hpb")
+position = Vector2(620, 922)
+scale = Vector2(1.3636163, 1.2144233)
+texture = ExtResource("1_1yvcn")
 
 [node name="Label" type="Label" parent="." unique_id=1456008924]
 offset_left = 30.0
