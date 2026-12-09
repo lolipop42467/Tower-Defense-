@@ -7,7 +7,7 @@ signal freeze_troops_requested(center: Vector2, radius: float, duration: float)
 
 @export var speed: float = 75.0
 @export var max_health: int = 40
-@export var reward: int = 10
+@export var reward: int = 5
 
 var health: int
 var mob_type: String = "Basic"
@@ -36,27 +36,30 @@ func configure(
 		"Basic":
 			speed = 75.0
 			max_health = 40
-			reward = 10
+			reward = 5
 			mob_color = Color.WHITE
 		"Runner":
 			speed = 135.0
 			max_health = 24
-			reward = 12
+			reward = 6
 			mob_color = Color(1.0, 0.85, 0.35)
 		"Tank":
 			speed = 42.0
 			max_health = 180
-			reward = 25
+			reward = 12
 			mob_color = Color(0.45, 0.8, 0.4)
 		"Boss":
 			speed = 35.0
 			max_health = 600
-			reward = 100
+			reward = 35
 			mob_color = Color(0.8, 0.3, 0.9)
 		"Splitter":
 			speed = 58.0
-			max_health = maxi(20, roundi(100.0 / pow(2.0, float(split_depth))))
-			reward = 15 if split_depth == 0 else 5
+			max_health = maxi(
+				20,
+				roundi(100.0 / pow(2.0, float(split_depth)))
+			)
+			reward = 6 if split_depth == 0 else 2
 			mob_color = Color(0.3, 0.9, 0.85)
 
 func _ready() -> void:

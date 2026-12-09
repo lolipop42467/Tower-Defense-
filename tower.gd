@@ -7,6 +7,7 @@ extends Node2D
 @export var troop_color: Color = Color.WHITE
 @export var troop_texture: Texture2D
 @export var uses_shuriken: bool = false
+@export var purchase_price: int = 0
 
 @onready var range_area: Area2D = $RangeArea
 @onready var fire_timer: Timer = $FireTimer

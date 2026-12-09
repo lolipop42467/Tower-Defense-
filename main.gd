@@ -4,8 +4,8 @@ extends Node2D
 @export var tower_scene: PackedScene
 
 @export_group("Game Balance")
-@export var base_spin_cost: int = 25
-@export var spin_cost_increase_per_round: int = 5
+@export var base_spin_cost: int = 50
+@export var spin_cost_increase_per_round: int = 15
 @export var path_clearance: float = 70.0
 @export var tower_spacing: float = 48.0
 @export var starting_coins: int = 100
@@ -54,9 +54,10 @@ var selected_troop: Node2D = null
 @onready var result_label: Label = $HUD/VBoxContainer/ResultLabel
 @onready var place_button: Button = $HUD/VBoxContainer/PlaceTroopButton
 @onready var next_wave_button: Button = $HUD/VBoxContainer/NextWaveButton
+@onready var sell_button: Button = $HUD/VBoxContainer/SellTroopButton
 @onready var wheel: Control = $HUD/VBoxContainer/RouletteDisplay/Wheel
 @onready var range_overlay: Control = $HUD/RangeOverlay
-@onready var roulette_display: Control = $HUD/VBoxContainer/RouletteDisplay
+@onready var roulette_display: CenterContainer = $HUD/VBoxContainer/RouletteDisplay
 
 func _ready() -> void:
 	randomize()
@@ -69,6 +70,7 @@ func _ready() -> void:
 	spin_button.pressed.connect(_spin_for_troop)
 	place_button.button_down.connect(_begin_placing_troop)
 	next_wave_button.pressed.connect(_start_next_wave)
+	sell_button.pressed.connect(_sell_selected_troop)
 
 	result_label.text = "Spin or start the next wave."
 	_update_hud()
@@ -130,15 +132,6 @@ func _layout_hud() -> void:
 	roulette_display.custom_minimum_size = Vector2(380.0, 250.0)
 	wheel.custom_minimum_size = Vector2(220.0, 220.0)
 
-	wheel.anchor_left = 0.5
-	wheel.anchor_right = 0.5
-	wheel.anchor_top = 0.5
-	wheel.anchor_bottom = 0.5
-	wheel.offset_left = -110.0
-	wheel.offset_right = 110.0
-	wheel.offset_top = -110.0
-	wheel.offset_bottom = 110.0
-
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		if event.button_index != MOUSE_BUTTON_LEFT:
@@ -178,6 +171,7 @@ func _handle_secret_corner_click() -> void:
 
 	if pending_troop.is_empty():
 		pending_troop = troop_options[4].duplicate()
+		pending_troop["paid_cost"] = 0
 		result_label.text = "The Ruler is ready to place."
 	else:
 		ruler_waiting_to_place = true
@@ -210,7 +204,9 @@ func _spin_for_troop() -> void:
 	await wheel.call("spin_to", winning_index)
 
 	pending_troop = troop_options[winning_index].duplicate()
+	pending_troop["paid_cost"] = cost
 	result_label.text = "You won: " + str(pending_troop["name"])
+
 	spinning = false
 	_update_hud()
 
@@ -240,6 +236,9 @@ func _try_place_troop() -> void:
 		push_error("Assign tower_scene to tower.tscn on Main.")
 		return
 
+	if pending_troop.is_empty():
+		return
+
 	var place_position := get_global_mouse_position()
 
 	if not _is_valid_placement(place_position):
@@ -254,6 +253,7 @@ func _try_place_troop() -> void:
 	troop.troop_color = pending_troop["color"]
 	troop.troop_texture = pending_troop["texture"]
 	troop.uses_shuriken = pending_troop["shuriken"]
+	troop.purchase_price = int(pending_troop.get("paid_cost", 0))
 
 	add_child(troop)
 	troop.global_position = place_position
@@ -266,24 +266,20 @@ func _try_place_troop() -> void:
 	if ruler_waiting_to_place:
 		ruler_waiting_to_place = false
 		pending_troop = troop_options[4].duplicate()
+		pending_troop["paid_cost"] = 0
 		result_label.text = placed_name + " placed. The Ruler is ready."
 	else:
 		result_label.text = placed_name + " placed."
 
 	_update_hud()
 	queue_redraw()
+
 func _is_valid_placement(place_position: Vector2) -> bool:
 	var viewport_size := get_viewport_rect().size
 	var canvas_transform := get_viewport().get_canvas_transform()
 	var screen_position: Vector2 = canvas_transform * place_position
-
-	# The field's right edge is about 31.6% across the screen.
-	# Change 0.316 to move the boundary to match your background edge.
 	var field_width := viewport_size.x * 0.316
-	var play_area := Rect2(
-		Vector2.ZERO,
-		Vector2(field_width, viewport_size.y)
-	)
+	var play_area := Rect2(Vector2.ZERO, Vector2(field_width, viewport_size.y))
 
 	if not play_area.has_point(screen_position):
 		return false
@@ -323,6 +319,7 @@ func _select_troop_at(world_position: Vector2) -> void:
 			selected_troop = troop
 
 	_update_range_overlay()
+	_update_hud()
 
 func _update_range_overlay() -> void:
 	if not is_instance_valid(selected_troop):
@@ -335,6 +332,23 @@ func _update_range_overlay() -> void:
 	var screen_radius := canvas_transform.basis_xform(Vector2(troop_range, 0.0)).length()
 
 	range_overlay.call("show_range", screen_position, screen_radius)
+
+func _sell_selected_troop() -> void:
+	if not is_instance_valid(selected_troop):
+		return
+
+	var paid_price := int(selected_troop.get("purchase_price"))
+	var refund := floori(float(paid_price) * 0.75)
+	var troop_position := selected_troop.global_position
+
+	coins += refund
+	placed_tower_positions.erase(troop_position)
+	selected_troop.queue_free()
+	selected_troop = null
+
+	range_overlay.call("hide_range")
+	result_label.text = "Troop sold for %d coins." % refund
+	_update_hud()
 
 func _process(_delta: float) -> void:
 	if is_instance_valid(selected_troop):
@@ -441,11 +455,17 @@ func _spawn_mob(type_name: String, start_progress: float, split_depth: int) -> v
 		return
 
 	var mob = mob_scene.instantiate()
-	mob.configure(type_name, start_progress, split_depth, _mob_texture_for(type_name))
+	mob.configure(
+		type_name,
+		start_progress,
+		split_depth,
+		_mob_texture_for(type_name)
+	)
 	mob.died.connect(_on_mob_died)
 	mob.reached_end.connect(_on_mob_reached_end)
 	mob.split_requested.connect(_on_mob_split_requested)
 	mob.freeze_troops_requested.connect(_on_mob_freeze_troops_requested)
+
 	path.add_child(mob)
 	active_mobs += 1
 
@@ -453,10 +473,15 @@ func _on_mob_split_requested(progress_value: float, next_depth: int) -> void:
 	_spawn_mob("Splitter", progress_value, next_depth)
 	_spawn_mob("Splitter", progress_value, next_depth)
 
-func _on_mob_freeze_troops_requested(center: Vector2, radius: float, duration: float) -> void:
+func _on_mob_freeze_troops_requested(
+	center: Vector2,
+	radius: float,
+	duration: float
+) -> void:
 	for troop in get_tree().get_nodes_in_group("troops"):
-		if is_instance_valid(troop) and troop.global_position.distance_to(center) <= radius:
-			troop.apply_freeze(duration)
+		if is_instance_valid(troop):
+			if troop.global_position.distance_to(center) <= radius:
+				troop.apply_freeze(duration)
 
 func _on_mob_died(reward: int) -> void:
 	coins += reward
@@ -508,3 +533,6 @@ func _update_hud() -> void:
 		or lives <= 0
 		or not pending_troop.is_empty()
 	)
+
+	sell_button.visible = is_instance_valid(selected_troop)
+	sell_button.disabled = not is_instance_valid(selected_troop)

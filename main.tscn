@@ -5,9 +5,12 @@
 [ext_resource type="Script" uid="uid://b228qbsoesmrh" path="res://tower.gd" id="3_272bh"]
 [ext_resource type="Texture2D" uid="uid://eeq8xk850btr" path="res://tamba-removebg-preview.png" id="4_5vw27"]
 [ext_resource type="Texture2D" uid="uid://c3ay0ou4hs6u4" path="res://6928fe91-8e39-4bb0-a75c-194c9ed23f2a.png" id="5_5vw27"]
+[ext_resource type="Texture2D" uid="uid://bicj56tg0mjtk" path="res://IMG_5986-removebg-preview (1).png" id="5_dg77c"]
 [ext_resource type="Script" uid="uid://c38h31n2wyyxj" path="res://wheel.gd" id="5_lquwl"]
+[ext_resource type="Texture2D" uid="uid://bw3afmg6i7kuy" path="res://IMG_3148-removebg-preview.png" id="6_ycdy4"]
 [ext_resource type="PackedScene" uid="uid://cppv6e735qqul" path="res://base.tscn" id="7_5vw27"]
 [ext_resource type="Script" uid="uid://h6lqfdq162po" path="res://range_overlay.gd" id="7_kek77"]
+[ext_resource type="Texture2D" uid="uid://ig8mux5vskbb" path="res://IMG_5863-removebg-preview.png" id="7_w48qg"]
 [ext_resource type="Script" uid="uid://dqayhu4tqq22d" path="res://base.gd" id="8_kek77"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_emvg2"]
@@ -39,7 +42,14 @@ position = Vector2(-4, -15)
 script = ExtResource("1_h2yge")
 mob_scene = ExtResource("2_1bvp3")
 tower_scene = SubResource("PackedScene_kek77")
+base_spin_cost = 30
+spin_cost_increase_per_round = 10
 tower_spacing = 90.0
+ninja_image = ExtResource("5_dg77c")
+brute_image = ExtResource("4_5vw27")
+basic_mob_image = ExtResource("6_ycdy4")
+runner_mob_image = ExtResource("5_dg77c")
+tank_mob_image = ExtResource("7_w48qg")
 
 [node name="Background" type="Sprite2D" parent="." unique_id=552846031]
 position = Vector2(540.025, 1000.8037)
@@ -66,7 +76,7 @@ anchor_bottom = 0.5
 offset_left = 10.807983
 offset_top = -11.016001
 offset_right = 11.12793
-offset_bottom = -9.0
+offset_bottom = -752.376
 
 [node name="LivesLabel" type="Label" parent="HUD/VBoxContainer" unique_id=2097766862]
 layout_mode = 2
@@ -86,46 +96,34 @@ text = "Place Won Troop"
 layout_mode = 2
 text = "Spin (25 coins)"
 
-[node name="RouletteDisplay" type="Control" parent="HUD/VBoxContainer" unique_id=534148918]
+[node name="RouletteDisplay" type="CenterContainer" parent="HUD/VBoxContainer" unique_id=819349513]
 layout_mode = 2
+
+[node name="Pointer" type="Label" parent="HUD/VBoxContainer/RouletteDisplay" unique_id=2049806862]
+layout_mode = 2
+text = "▼"
 
 [node name="Wheel" type="Control" parent="HUD/VBoxContainer/RouletteDisplay" unique_id=1608145527]
 custom_minimum_size = Vector2(220, 220)
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -80.98804
-offset_top = 181.37598
-offset_right = 139.01196
-offset_bottom = 401.37598
-grow_horizontal = 2
-grow_vertical = 2
+layout_mode = 2
 script = ExtResource("5_lquwl")
-
-[node name="Pointer" type="Label" parent="HUD/VBoxContainer/RouletteDisplay" unique_id=2049806862]
-layout_mode = 0
-offset_left = 177.51196
-offset_top = 4.375992
-offset_right = 217.51196
-offset_bottom = 41.37599
-text = "▼"
 
 [node name="NextWaveButton" type="Button" parent="HUD/VBoxContainer" unique_id=243817526]
 layout_mode = 2
 text = "Start Next Wave"
+
+[node name="SellTroopButton" type="Button" parent="HUD/VBoxContainer" unique_id=464461811]
+layout_mode = 2
 
 [node name="RangeOverlay" type="Control" parent="HUD" unique_id=1108173272]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -2.0
-offset_top = 11.0
-offset_right = -2.0
-offset_bottom = 11.0
+offset_left = 992.0
+offset_top = 55.0
+offset_right = 992.0
+offset_bottom = 55.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
