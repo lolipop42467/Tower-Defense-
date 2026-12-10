@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://b2tkh6axabja8"]
 
-[ext_resource type="Texture2D" uid="uid://u4v54jlgcxqg" path="res://background.jpg" id="1_e4hpb"]
+[ext_resource type="Texture2D" uid="uid://cqpx0ptrdk2dq" path="res://Misty Forest Tower and Fences.png" id="1_1yvcn"]
 [ext_resource type="FontFile" uid="uid://54ilgxfotgy0" path="res://The Wildeast.ttf" id="2_1yvcn"]
 [ext_resource type="Script" uid="uid://2k27muejqyr5" path="res://start.gd" id="3_x6rvy"]
 [ext_resource type="Script" uid="uid://btedle4uycqo3" path="res://quit.gd" id="4_1yvcn"]
