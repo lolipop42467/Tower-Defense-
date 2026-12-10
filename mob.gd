@@ -1,6 +1,6 @@
 extends PathFollow2D
 
-signal died(reward: int)
+signal died(drop_amount: int, drop_position: Vector2)
 signal reached_end
 signal split_requested(progress_value: float, next_depth: int)
 signal freeze_troops_requested(center: Vector2, radius: float, duration: float)
@@ -79,6 +79,7 @@ func _ready() -> void:
 
 	if mob_type == "Boss":
 		freeze_cooldown = 3.0
+	add_to_group("mobs")
 
 func _create_health_number() -> void:
 	health_number = Label.new()
@@ -139,8 +140,23 @@ func take_damage(amount: int) -> void:
 		if mob_type == "Splitter" and split_depth < 2:
 			split_requested.emit(progress, split_depth + 1)
 
-		died.emit(reward)
+		died.emit(_get_coin_stack(), global_position)
 		queue_free()
+
+func _get_coin_stack() -> int:
+	match mob_type:
+		"Basic":
+			return randi_range(1, 3)
+		"Runner":
+			return randi_range(2, 4)
+		"Tank":
+			return randi_range(5, 10)
+		"Boss":
+			return randi_range(20, 35)
+		"Splitter":
+			return randi_range(1, 2)
+		_:
+			return 1
 
 func _show_damage_number(amount: int) -> void:
 	var label := Label.new()

@@ -45,6 +45,8 @@ var secret_corner_clicks: int = 0
 var pending_troop: Dictionary = {}
 var placed_tower_positions: Array[Vector2] = []
 var selected_troop: Node2D = null
+var rounds_with_spin: int = 0
+var spin_used_this_round: bool = false
 
 @onready var path: Path2D = $Path2D
 @onready var hud_box: VBoxContainer = $HUD/VBoxContainer
@@ -55,9 +57,12 @@ var selected_troop: Node2D = null
 @onready var place_button: Button = $HUD/VBoxContainer/PlaceTroopButton
 @onready var next_wave_button: Button = $HUD/VBoxContainer/NextWaveButton
 @onready var sell_button: Button = $HUD/VBoxContainer/SellTroopButton
+@onready var roulette_display: Control = $HUD/VBoxContainer/RouletteDisplay
 @onready var wheel: Control = $HUD/VBoxContainer/RouletteDisplay/Wheel
+@onready var pointer: Control = $HUD/VBoxContainer/RouletteDisplay/Pointer
 @onready var range_overlay: Control = $HUD/RangeOverlay
-@onready var roulette_display: CenterContainer = $HUD/VBoxContainer/RouletteDisplay
+@onready var speed_2x_button: Button = $HUD/VBoxContainer/Speed2xButton
+@onready var speed_4x_button: Button = $HUD/VBoxContainer/Speed4xButton
 
 func _ready() -> void:
 	randomize()
@@ -71,9 +76,13 @@ func _ready() -> void:
 	place_button.button_down.connect(_begin_placing_troop)
 	next_wave_button.pressed.connect(_start_next_wave)
 	sell_button.pressed.connect(_sell_selected_troop)
+	speed_2x_button.pressed.connect(_set_game_speed.bind(2.0))
+	speed_4x_button.pressed.connect(_set_game_speed.bind(4.0))
 
 	result_label.text = "Spin or start the next wave."
 	_update_hud()
+func _set_game_speed(speed: float) -> void:
+	Engine.time_scale = speed
 
 func _build_troop_options() -> void:
 	troop_options = [
@@ -130,7 +139,13 @@ func _layout_hud() -> void:
 	hud_box.size = Vector2(380.0, 900.0)
 
 	roulette_display.custom_minimum_size = Vector2(380.0, 250.0)
-	wheel.custom_minimum_size = Vector2(220.0, 220.0)
+	wheel.position = Vector2(80.0, 15.0)
+	wheel.size = Vector2(220.0, 220.0)
+	wheel.z_index = 0
+
+	pointer.position = Vector2(178.0, 0.0)
+	pointer.size = Vector2(24.0, 24.0)
+	pointer.z_index = 10
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
@@ -146,7 +161,12 @@ func _input(event: InputEvent) -> void:
 				return
 
 			if not dragging_troop:
-				_select_troop_at(get_global_mouse_position())
+				var mouse_position := get_global_mouse_position()
+
+				if _try_collect_coin(mouse_position):
+					return
+
+				_select_troop_at(mouse_position)
 		elif dragging_troop:
 			dragging_troop = false
 			_try_place_troop()
@@ -180,7 +200,7 @@ func _handle_secret_corner_click() -> void:
 	_update_hud()
 
 func _current_spin_cost() -> int:
-	return base_spin_cost + wave_number * spin_cost_increase_per_round
+	return base_spin_cost + rounds_with_spin * spin_cost_increase_per_round
 
 func _spin_for_troop() -> void:
 	if not intermission or spinning:
@@ -206,6 +226,7 @@ func _spin_for_troop() -> void:
 	pending_troop = troop_options[winning_index].duplicate()
 	pending_troop["paid_cost"] = cost
 	result_label.text = "You won: " + str(pending_troop["name"])
+	spin_used_this_round = true
 
 	spinning = false
 	_update_hud()
@@ -303,6 +324,39 @@ func _is_valid_placement(place_position: Vector2) -> bool:
 
 	return true
 
+func _try_collect_coin(world_position: Vector2) -> bool:
+	var closest_coin: Node2D = null
+	var closest_distance := 35.0
+
+	for node in get_tree().get_nodes_in_group("coin_drops"):
+		if not is_instance_valid(node) or not node is Node2D:
+			continue
+
+		var coin := node as Node2D
+		var distance := coin.global_position.distance_to(world_position)
+
+		if distance <= closest_distance:
+			closest_distance = distance
+			closest_coin = coin
+
+	if closest_coin == null:
+		return false
+
+	closest_coin.call("collect")
+	return true
+
+func _spawn_coin_drop(amount: int, drop_position: Vector2) -> void:
+	var coin = preload("res://coin_drop.gd").new()
+	coin.amount = amount
+	coin.collected.connect(_on_coin_collected)
+	add_child(coin)
+	coin.global_position = drop_position
+
+func _on_coin_collected(amount: int) -> void:
+	coins += amount
+	result_label.text = "Collected %d coins." % amount
+	_update_hud()
+
 func _select_troop_at(world_position: Vector2) -> void:
 	selected_troop = null
 	var closest_distance := 48.0
@@ -369,7 +423,9 @@ func _draw() -> void:
 func _start_next_wave() -> void:
 	if not intermission or lives <= 0 or not pending_troop.is_empty():
 		return
-
+	if spin_used_this_round:
+		rounds_with_spin += 1
+		spin_used_this_round = false
 	wave_number += 1
 	intermission = false
 	spawning_wave = true
@@ -469,22 +525,8 @@ func _spawn_mob(type_name: String, start_progress: float, split_depth: int) -> v
 	path.add_child(mob)
 	active_mobs += 1
 
-func _on_mob_split_requested(progress_value: float, next_depth: int) -> void:
-	_spawn_mob("Splitter", progress_value, next_depth)
-	_spawn_mob("Splitter", progress_value, next_depth)
-
-func _on_mob_freeze_troops_requested(
-	center: Vector2,
-	radius: float,
-	duration: float
-) -> void:
-	for troop in get_tree().get_nodes_in_group("troops"):
-		if is_instance_valid(troop):
-			if troop.global_position.distance_to(center) <= radius:
-				troop.apply_freeze(duration)
-
-func _on_mob_died(reward: int) -> void:
-	coins += reward
+func _on_mob_died(drop_amount: int, drop_position: Vector2) -> void:
+	_spawn_coin_drop(drop_amount, drop_position)
 	active_mobs = maxi(0, active_mobs - 1)
 	_update_hud()
 	_check_wave_finished()
@@ -500,6 +542,20 @@ func _on_mob_reached_end() -> void:
 
 	_update_hud()
 	_check_wave_finished()
+
+func _on_mob_split_requested(progress_value: float, next_depth: int) -> void:
+	_spawn_mob("Splitter", progress_value, next_depth)
+	_spawn_mob("Splitter", progress_value, next_depth)
+
+func _on_mob_freeze_troops_requested(
+	center: Vector2,
+	radius: float,
+	duration: float
+) -> void:
+	for troop in get_tree().get_nodes_in_group("troops"):
+		if is_instance_valid(troop):
+			if troop.global_position.distance_to(center) <= radius:
+				troop.apply_freeze(duration)
 
 func _check_wave_finished() -> void:
 	if lives > 0 and not spawning_wave and active_mobs == 0:

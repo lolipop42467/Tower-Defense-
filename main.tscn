@@ -12,6 +12,7 @@
 [ext_resource type="Script" uid="uid://h6lqfdq162po" path="res://range_overlay.gd" id="7_kek77"]
 [ext_resource type="Texture2D" uid="uid://ig8mux5vskbb" path="res://IMG_5863-removebg-preview.png" id="7_w48qg"]
 [ext_resource type="Script" uid="uid://dqayhu4tqq22d" path="res://base.gd" id="8_kek77"]
+[ext_resource type="Script" uid="uid://0ldd6jt2m3xc" path="res://pointer.gd" id="9_ycdy4"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_emvg2"]
 radius = 72.0
@@ -96,16 +97,23 @@ text = "Place Won Troop"
 layout_mode = 2
 text = "Spin (25 coins)"
 
-[node name="RouletteDisplay" type="CenterContainer" parent="HUD/VBoxContainer" unique_id=819349513]
+[node name="RouletteDisplay" type="Control" parent="HUD/VBoxContainer" unique_id=273084235]
 layout_mode = 2
 
-[node name="Pointer" type="Label" parent="HUD/VBoxContainer/RouletteDisplay" unique_id=2049806862]
-layout_mode = 2
-text = "▼"
+[node name="Pointer" type="Control" parent="HUD/VBoxContainer/RouletteDisplay" unique_id=837950192]
+custom_minimum_size = Vector2(220, 220)
+anchors_preset = 0
+offset_top = 4.0
+offset_right = 367.0
+offset_bottom = 224.0
+script = ExtResource("9_ycdy4")
 
 [node name="Wheel" type="Control" parent="HUD/VBoxContainer/RouletteDisplay" unique_id=1608145527]
 custom_minimum_size = Vector2(220, 220)
-layout_mode = 2
+anchors_preset = 0
+offset_top = 4.0
+offset_right = 367.0
+offset_bottom = 224.0
 script = ExtResource("5_lquwl")
 
 [node name="NextWaveButton" type="Button" parent="HUD/VBoxContainer" unique_id=243817526]
@@ -114,16 +122,25 @@ text = "Start Next Wave"
 
 [node name="SellTroopButton" type="Button" parent="HUD/VBoxContainer" unique_id=464461811]
 layout_mode = 2
+text = "Sell Troop"
+
+[node name="Speed2xButton" type="Button" parent="HUD/VBoxContainer" unique_id=666664081]
+layout_mode = 2
+text = "2x Speed"
+
+[node name="Speed4xButton" type="Button" parent="HUD/VBoxContainer" unique_id=442763155]
+layout_mode = 2
+text = "4x Speed"
 
 [node name="RangeOverlay" type="Control" parent="HUD" unique_id=1108173272]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 992.0
-offset_top = 55.0
-offset_right = 992.0
-offset_bottom = 55.0
+offset_left = -8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = 32.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
