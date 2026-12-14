@@ -214,8 +214,8 @@ func _build_troop_options() -> void:
 			"texture": punisher_image,
 			"attack_type": "machine_gun",
 			"can_hit_flying": true,
-			"bullet_spread": 52.0,
-			"accuracy": 0.58,
+			"bullet_spread": 70.0,
+			"accuracy": 0.85,
 			"stun_time": 0.0,
 			"slow_time": 0.0,
 			"slow_amount": 1.0
@@ -309,24 +309,28 @@ func _pick_weighted_troop_index() -> int:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey and dragging_troop:
+		var key_event := event as InputEventKey
+		if key_event.pressed and key_event.keycode == KEY_ESCAPE:
+			dragging_troop = false
+			queue_redraw()
+		return
+
 	if not event is InputEventMouseButton:
-		if event is InputEventKey and dragging_troop:
-			if event.pressed and event.keycode == KEY_ESCAPE:
-				dragging_troop = false
-				queue_redraw()
 		return
 
-	if event.button_index != MOUSE_BUTTON_LEFT:
+	var mouse_event := event as InputEventMouseButton
+	if mouse_event.button_index != MOUSE_BUTTON_LEFT:
 		return
 
-	if not event.pressed:
+	if not mouse_event.pressed:
 		if dragging_troop:
 			dragging_troop = false
 			_try_place_troop()
 			queue_redraw()
 		return
 
-	if event.position.x <= 70.0 and event.position.y <= 70.0:
+	if mouse_event.position.x <= 70.0 and mouse_event.position.y <= 70.0:
 		_handle_secret_corner_click()
 		return
 
@@ -334,9 +338,6 @@ func _input(event: InputEvent) -> void:
 		return
 
 	var mouse_position := get_global_mouse_position()
-
-	# Check coins before UI hover so a UI control over the playfield
-	# cannot prevent a coin click.
 	if _try_collect_coin(mouse_position):
 		return
 

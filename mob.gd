@@ -26,6 +26,7 @@ var slow_multiplier: float = 1.0
 var healer_timer: float = 3.0
 var summon_timer: float = 5.0
 var special_timer: float = 6.0
+var wave_health_scale := 1.0 + float(maxi(0, wave_number - 1)) * 0.07
 
 @onready var health_bar: ProgressBar = $HealthBar
 @onready var sprite: Sprite2D = $Sprite2D

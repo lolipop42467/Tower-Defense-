@@ -9,6 +9,7 @@ func _ready() -> void:
 	queue_redraw()
 
 func _draw() -> void:
+	var pouch_scale: float = 1.6 if amount >= 10 else 1.0
 	var pouch_points := PackedVector2Array([
 		Vector2(-13.0, -4.0),
 		Vector2(13.0, -4.0),

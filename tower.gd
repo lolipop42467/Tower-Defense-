@@ -80,13 +80,20 @@ func _shoot() -> void:
 
 	match attack_type:
 		"sniper":
-			_fire_tracer(target, Color(0.65, 0.9, 1.0), 5.0, 1800.0, Vector2.ZERO, true)
+			_fire_tracer(
+				target,
+				Color(0.65, 0.9, 1.0),
+				5.0,
+				1800.0,
+				Vector2.ZERO,
+				true
+			)
 		"machine_gun":
-			var hit: bool = randf() <= accuracy
 			var offset := Vector2(
 				randf_range(-bullet_spread, bullet_spread),
 				randf_range(-bullet_spread, bullet_spread)
 			)
+			var hit: bool = randf() <= accuracy and offset.length() <= 48.0
 			_fire_tracer(
 				target,
 				Color(1.0, 0.8, 0.35),
