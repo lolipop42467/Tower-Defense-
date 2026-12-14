@@ -1,12 +1,35 @@
 extends Control
 
-const TROOP_NAMES: Array[String] = ["Scout", "Ninja", "Brute", "Sniper", "The Ruler"]
-const TROOP_WEIGHTS: Array[int] = [5500, 2500, 1200, 799, 1]
+const TROOP_NAMES: Array[String] = [
+	"Scout",
+	"Ninja",
+	"Brute",
+	"Sniper",
+	"Wizard",
+	"Punisher",
+	"Stunner",
+	"The Ruler"
+]
+
+const TROOP_WEIGHTS: Array[int] = [
+	4000,
+	1900,
+	1100,
+	800,
+	900,
+	800,
+	499,
+	1
+]
+
 const TROOP_COLORS: Array[Color] = [
 	Color(0.2, 0.55, 0.9),
 	Color(0.2, 0.7, 0.35),
 	Color(0.85, 0.25, 0.2),
 	Color(0.55, 0.35, 0.85),
+	Color(0.15, 0.75, 0.9),
+	Color(0.9, 0.5, 0.15),
+	Color(0.8, 0.7, 0.25),
 	Color(1.0, 0.85, 0.1)
 ]
 
@@ -56,11 +79,19 @@ func _draw() -> void:
 			) * radius * 0.55
 			var font_size := 14 if slice_angle > 0.7 else 10
 			var text := TROOP_NAMES[i]
-			var text_width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+			var text_width := font.get_string_size(
+				text,
+				HORIZONTAL_ALIGNMENT_LEFT,
+				-1,
+				font_size
+			).x
 
 			draw_string(
 				font,
-				Vector2(label_center.x - text_width * 0.5, label_center.y + font_size * 0.35),
+				Vector2(
+					label_center.x - text_width * 0.5,
+					label_center.y + font_size * 0.35
+				),
 				text,
 				HORIZONTAL_ALIGNMENT_LEFT,
 				-1,
@@ -74,6 +105,7 @@ func _draw() -> void:
 			Color.WHITE,
 			2.0
 		)
+
 		angle += slice_angle
 
 	draw_circle(center, radius * 0.12, Color.WHITE)
@@ -98,9 +130,15 @@ func spin_to(winning_index: int) -> void:
 	for i in range(winning_index):
 		angle_before_winner += TAU * float(TROOP_WEIGHTS[i]) / float(total_weight)
 
-	var winning_slice_angle := TAU * float(TROOP_WEIGHTS[winning_index]) / float(total_weight)
+	var winning_slice_angle := (
+		TAU * float(TROOP_WEIGHTS[winning_index]) / float(total_weight)
+	)
 	var random_position_in_slice := randf_range(0.15, 0.85)
-	var landing_angle := -PI / 2.0 + angle_before_winner + winning_slice_angle * random_position_in_slice
+	var landing_angle := (
+		-PI / 2.0
+		+ angle_before_winner
+		+ winning_slice_angle * random_position_in_slice
+	)
 
 	var desired_rotation := -PI / 2.0 - landing_angle
 	var alignment := fposmod(desired_rotation - rotation, TAU)
@@ -108,7 +146,10 @@ func spin_to(winning_index: int) -> void:
 
 	while remaining_rotation > 0.0:
 		await get_tree().process_frame
-		var step := minf(SPIN_SPEED * get_process_delta_time(), remaining_rotation)
+		var step := minf(
+			SPIN_SPEED * get_process_delta_time(),
+			remaining_rotation
+		)
 		rotation += step
 		remaining_rotation -= step
 

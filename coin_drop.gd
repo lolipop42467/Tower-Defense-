@@ -3,7 +3,6 @@ extends Node2D
 signal collected(amount: int)
 
 var amount: int = 1
-var pickup_radius: float = 34.0
 
 func _ready() -> void:
 	add_to_group("coin_drops")
@@ -27,6 +26,7 @@ func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	var text := str(amount)
 	var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14)
+
 	draw_string(
 		font,
 		Vector2(-text_size.x / 2.0, 33.0),

@@ -16,6 +16,9 @@ extends Node2D
 @export var ninja_image: Texture2D
 @export var brute_image: Texture2D
 @export var sniper_image: Texture2D
+@export var wizard_image: Texture2D
+@export var punisher_image: Texture2D
+@export var stunner_image: Texture2D
 @export var ruler_image: Texture2D
 
 @export_group("Mob Images")
@@ -24,11 +27,16 @@ extends Node2D
 @export var tank_mob_image: Texture2D
 @export var boss_mob_image: Texture2D
 @export var splitter_mob_image: Texture2D
+@export var healer_mob_image: Texture2D
+@export var summoner_mob_image: Texture2D
+@export var flyer_mob_image: Texture2D
+@export var tank_flyer_mob_image: Texture2D
+@export var final_boss_image: Texture2D
+@export var dragon_image: Texture2D
 
-const TROOP_WEIGHTS: Array[int] = [5500, 2500, 1200, 799, 1]
+const TROOP_WEIGHTS: Array[int] = [4000, 1900, 1100, 800, 900, 800, 499, 1]
 
 var troop_options: Array[Dictionary] = []
-
 var coins: int
 var lives: int
 var wave_number: int = 0
@@ -41,12 +49,13 @@ var dragging_troop: bool = false
 var ruler_secret_used: bool = false
 var ruler_waiting_to_place: bool = false
 var secret_corner_clicks: int = 0
+var spin_used_this_round: bool = false
+var total_spin_price_increase: int = 0
+var game_beaten: bool = false
 
 var pending_troop: Dictionary = {}
 var placed_tower_positions: Array[Vector2] = []
 var selected_troop: Node2D = null
-var rounds_with_spin: int = 0
-var spin_used_this_round: bool = false
 
 @onready var path: Path2D = $Path2D
 @onready var hud_box: VBoxContainer = $HUD/VBoxContainer
@@ -59,10 +68,11 @@ var spin_used_this_round: bool = false
 @onready var sell_button: Button = $HUD/VBoxContainer/SellTroopButton
 @onready var roulette_display: Control = $HUD/VBoxContainer/RouletteDisplay
 @onready var wheel: Control = $HUD/VBoxContainer/RouletteDisplay/Wheel
-@onready var pointer: Control = $HUD/VBoxContainer/RouletteDisplay/Pointer
 @onready var range_overlay: Control = $HUD/RangeOverlay
-@onready var speed_2x_button: Button = $HUD/VBoxContainer/Speed2xButton
-@onready var speed_4x_button: Button = $HUD/VBoxContainer/Speed4xButton
+
+var speed_1x_button: Button
+var speed_2x_button: Button
+var speed_4x_button: Button
 
 func _ready() -> void:
 	randomize()
@@ -70,19 +80,15 @@ func _ready() -> void:
 	lives = starting_lives
 
 	_build_troop_options()
-	_layout_hud()
+	_create_speed_buttons()
 
 	spin_button.pressed.connect(_spin_for_troop)
 	place_button.button_down.connect(_begin_placing_troop)
 	next_wave_button.pressed.connect(_start_next_wave)
 	sell_button.pressed.connect(_sell_selected_troop)
-	speed_2x_button.pressed.connect(_set_game_speed.bind(2.0))
-	speed_4x_button.pressed.connect(_set_game_speed.bind(4.0))
 
 	result_label.text = "Spin or start the next wave."
 	_update_hud()
-func _set_game_speed(speed: float) -> void:
-	Engine.time_scale = speed
 
 func _build_troop_options() -> void:
 	troop_options = [
@@ -93,16 +99,28 @@ func _build_troop_options() -> void:
 			"attack_range": 135.0,
 			"color": Color(0.4, 0.8, 1.0),
 			"texture": scout_image,
-			"shuriken": false
+			"attack_type": "normal",
+			"can_hit_flying": false,
+			"bullet_spread": 0.0,
+			"accuracy": 1.0,
+			"stun_time": 0.0,
+			"slow_time": 0.0,
+			"slow_amount": 1.0
 		},
 		{
 			"name": "Ninja",
 			"damage": 8,
 			"fire_interval": 0.45,
-			"attack_range": 180.0,
+			"attack_range": 240.0,
 			"color": Color(0.5, 1.0, 0.6),
 			"texture": ninja_image,
-			"shuriken": true
+			"attack_type": "shuriken",
+			"can_hit_flying": false,
+			"bullet_spread": 0.0,
+			"accuracy": 1.0,
+			"stun_time": 0.0,
+			"slow_time": 0.0,
+			"slow_amount": 1.0
 		},
 		{
 			"name": "Brute",
@@ -111,16 +129,73 @@ func _build_troop_options() -> void:
 			"attack_range": 115.0,
 			"color": Color(1.0, 0.45, 0.3),
 			"texture": brute_image,
-			"shuriken": false
+			"attack_type": "normal",
+			"can_hit_flying": false,
+			"bullet_spread": 0.0,
+			"accuracy": 1.0,
+			"stun_time": 0.0,
+			"slow_time": 0.0,
+			"slow_amount": 1.0
 		},
 		{
 			"name": "Sniper",
-			"damage": 42,
-			"fire_interval": 1.4,
+			"damage": 90,
+			"fire_interval": 1.1,
 			"attack_range": 420.0,
 			"color": Color(0.65, 0.45, 1.0),
 			"texture": sniper_image,
-			"shuriken": false
+			"attack_type": "sniper",
+			"can_hit_flying": true,
+			"bullet_spread": 0.0,
+			"accuracy": 1.0,
+			"stun_time": 0.0,
+			"slow_time": 0.0,
+			"slow_amount": 1.0
+		},
+		{
+			"name": "Wizard",
+			"damage": 18,
+			"fire_interval": 0.9,
+			"attack_range": 180.0,
+			"color": Color(0.35, 0.85, 1.0),
+			"texture": wizard_image,
+			"attack_type": "lightning",
+			"can_hit_flying": true,
+			"bullet_spread": 0.0,
+			"accuracy": 1.0,
+			"stun_time": 0.0,
+			"slow_time": 0.0,
+			"slow_amount": 1.0
+		},
+		{
+			"name": "Punisher",
+			"damage": 9,
+			"fire_interval": 0.13,
+			"attack_range": 330.0,
+			"color": Color(1.0, 0.65, 0.2),
+			"texture": punisher_image,
+			"attack_type": "machine_gun",
+			"can_hit_flying": true,
+			"bullet_spread": 52.0,
+			"accuracy": 0.58,
+			"stun_time": 0.0,
+			"slow_time": 0.0,
+			"slow_amount": 1.0
+		},
+		{
+			"name": "Stunner",
+			"damage": 8,
+			"fire_interval": 2.2,
+			"attack_range": 100.0,
+			"color": Color(1.0, 0.8, 0.35),
+			"texture": stunner_image,
+			"attack_type": "stun",
+			"can_hit_flying": false,
+			"bullet_spread": 0.0,
+			"accuracy": 1.0,
+			"stun_time": 1.0,
+			"slow_time": 2.5,
+			"slow_amount": 0.5
 		},
 		{
 			"name": "The Ruler",
@@ -129,23 +204,82 @@ func _build_troop_options() -> void:
 			"attack_range": 10000.0,
 			"color": Color(1.0, 0.85, 0.1),
 			"texture": ruler_image,
-			"shuriken": false
+			"attack_type": "normal",
+			"can_hit_flying": true,
+			"bullet_spread": 0.0,
+			"accuracy": 1.0,
+			"stun_time": 0.0,
+			"slow_time": 0.0,
+			"slow_amount": 1.0
 		}
 	]
 
-func _layout_hud() -> void:
-	hud_box.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	hud_box.position = Vector2(680.0, 20.0)
-	hud_box.size = Vector2(380.0, 900.0)
+func _create_speed_buttons() -> void:
+	speed_1x_button = Button.new()
+	speed_1x_button.text = "1x Speed"
+	hud_box.add_child(speed_1x_button)
+	speed_1x_button.pressed.connect(_set_game_speed.bind(1.0))
 
-	roulette_display.custom_minimum_size = Vector2(380.0, 250.0)
-	wheel.position = Vector2(80.0, 15.0)
-	wheel.size = Vector2(220.0, 220.0)
-	wheel.z_index = 0
+	speed_2x_button = Button.new()
+	speed_2x_button.text = "2x Speed"
+	hud_box.add_child(speed_2x_button)
+	speed_2x_button.pressed.connect(_set_game_speed.bind(2.0))
 
-	pointer.position = Vector2(178.0, 0.0)
-	pointer.size = Vector2(24.0, 24.0)
-	pointer.z_index = 10
+	speed_4x_button = Button.new()
+	speed_4x_button.text = "4x Speed"
+	hud_box.add_child(speed_4x_button)
+	speed_4x_button.pressed.connect(_set_game_speed.bind(4.0))
+
+func _set_game_speed(speed: float) -> void:
+	Engine.time_scale = speed
+
+func _current_spin_cost() -> int:
+	return base_spin_cost + total_spin_price_increase
+
+func _spin_for_troop() -> void:
+	if not intermission or spinning:
+		return
+
+	if not pending_troop.is_empty():
+		result_label.text = "Place your troop before spinning again."
+		return
+
+	var cost := _current_spin_cost()
+	if coins < cost:
+		result_label.text = "Not enough coins to spin."
+		return
+
+	spinning = true
+	spin_used_this_round = true
+	coins -= cost
+	result_label.text = "Spinning..."
+	_update_hud()
+
+	var winning_index := _pick_weighted_troop_index()
+	await wheel.call("spin_to", winning_index)
+
+	pending_troop = troop_options[winning_index].duplicate()
+	pending_troop["paid_cost"] = cost
+	result_label.text = "You won: " + str(pending_troop["name"])
+
+	spinning = false
+	_update_hud()
+
+func _pick_weighted_troop_index() -> int:
+	var total_weight := 0
+
+	for weight in TROOP_WEIGHTS:
+		total_weight += weight
+
+	var roll := randi_range(1, total_weight)
+	var accumulated := 0
+
+	for i in range(TROOP_WEIGHTS.size()):
+		accumulated += TROOP_WEIGHTS[i]
+		if roll <= accumulated:
+			return i
+
+	return 0
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
@@ -190,7 +324,7 @@ func _handle_secret_corner_click() -> void:
 	ruler_secret_used = true
 
 	if pending_troop.is_empty():
-		pending_troop = troop_options[4].duplicate()
+		pending_troop = troop_options[7].duplicate()
 		pending_troop["paid_cost"] = 0
 		result_label.text = "The Ruler is ready to place."
 	else:
@@ -198,54 +332,6 @@ func _handle_secret_corner_click() -> void:
 		result_label.text = "Place your troop, then The Ruler is ready."
 
 	_update_hud()
-
-func _current_spin_cost() -> int:
-	return base_spin_cost + rounds_with_spin * spin_cost_increase_per_round
-
-func _spin_for_troop() -> void:
-	if not intermission or spinning:
-		return
-
-	if not pending_troop.is_empty():
-		result_label.text = "Place your troop before spinning again."
-		return
-
-	var cost := _current_spin_cost()
-	if coins < cost:
-		result_label.text = "Not enough coins to spin."
-		return
-
-	spinning = true
-	coins -= cost
-	result_label.text = "Spinning..."
-	_update_hud()
-
-	var winning_index := _pick_weighted_troop_index()
-	await wheel.call("spin_to", winning_index)
-
-	pending_troop = troop_options[winning_index].duplicate()
-	pending_troop["paid_cost"] = cost
-	result_label.text = "You won: " + str(pending_troop["name"])
-	spin_used_this_round = true
-
-	spinning = false
-	_update_hud()
-
-func _pick_weighted_troop_index() -> int:
-	var total_weight := 0
-
-	for weight in TROOP_WEIGHTS:
-		total_weight += weight
-
-	var roll := randi_range(1, total_weight)
-	var accumulated := 0
-
-	for i in range(TROOP_WEIGHTS.size()):
-		accumulated += TROOP_WEIGHTS[i]
-		if roll <= accumulated:
-			return i
-
-	return 0
 
 func _begin_placing_troop() -> void:
 	if intermission and not pending_troop.is_empty():
@@ -273,7 +359,13 @@ func _try_place_troop() -> void:
 	troop.attack_range = pending_troop["attack_range"]
 	troop.troop_color = pending_troop["color"]
 	troop.troop_texture = pending_troop["texture"]
-	troop.uses_shuriken = pending_troop["shuriken"]
+	troop.attack_type = pending_troop["attack_type"]
+	troop.can_hit_flying = pending_troop["can_hit_flying"]
+	troop.bullet_spread = pending_troop["bullet_spread"]
+	troop.accuracy = pending_troop["accuracy"]
+	troop.stun_time = pending_troop["stun_time"]
+	troop.slow_time = pending_troop["slow_time"]
+	troop.slow_amount = pending_troop["slow_amount"]
 	troop.purchase_price = int(pending_troop.get("paid_cost", 0))
 
 	add_child(troop)
@@ -286,7 +378,7 @@ func _try_place_troop() -> void:
 
 	if ruler_waiting_to_place:
 		ruler_waiting_to_place = false
-		pending_troop = troop_options[4].duplicate()
+		pending_troop = troop_options[7].duplicate()
 		pending_troop["paid_cost"] = 0
 		result_label.text = placed_name + " placed. The Ruler is ready."
 	else:
@@ -326,7 +418,7 @@ func _is_valid_placement(place_position: Vector2) -> bool:
 
 func _try_collect_coin(world_position: Vector2) -> bool:
 	var closest_coin: Node2D = null
-	var closest_distance := 35.0
+	var closest_distance := 40.0
 
 	for node in get_tree().get_nodes_in_group("coin_drops"):
 		if not is_instance_valid(node) or not node is Node2D:
@@ -404,34 +496,24 @@ func _sell_selected_troop() -> void:
 	result_label.text = "Troop sold for %d coins." % refund
 	_update_hud()
 
-func _process(_delta: float) -> void:
-	if is_instance_valid(selected_troop):
-		_update_range_overlay()
-
-	if dragging_troop:
-		queue_redraw()
-
-func _draw() -> void:
-	if not dragging_troop:
-		return
-
-	var mouse_position := get_global_mouse_position()
-	var preview_color := Color.GREEN if _is_valid_placement(mouse_position) else Color.RED
-	preview_color.a = 0.45
-	draw_circle(to_local(mouse_position), tower_spacing / 2.0, preview_color)
-
 func _start_next_wave() -> void:
 	if not intermission or lives <= 0 or not pending_troop.is_empty():
 		return
+
 	if spin_used_this_round:
-		rounds_with_spin += 1
+		total_spin_price_increase += spin_cost_increase_per_round * maxi(wave_number, 1)
 		spin_used_this_round = false
+
 	wave_number += 1
 	intermission = false
 	spawning_wave = true
-	result_label.text = "Wave %d starting." % wave_number
-	_update_hud()
 
+	if wave_number == 11 and game_beaten:
+		result_label.text = "Endless mode: Wave 11."
+	else:
+		result_label.text = "Wave %d starting." % wave_number
+
+	_update_hud()
 	await _spawn_wave()
 
 	spawning_wave = false
@@ -439,42 +521,64 @@ func _start_next_wave() -> void:
 
 func _spawn_wave() -> void:
 	var mob_count := mini(5 + wave_number * 2, 30)
+	var mob_types: Array[String] = []
 
 	for i in range(mob_count):
+		mob_types.append(_choose_mob_type(wave_number))
+
+	var healers: Array[String] = []
+	for i in range(mob_types.size() - 1, -1, -1):
+		if mob_types[i] == "Healer":
+			healers.append(mob_types[i])
+			mob_types.remove_at(i)
+
+	for healer_type in healers:
+		mob_types.append(healer_type)
+
+	for i in range(mob_types.size() + 1):
 		if lives <= 0:
 			return
 
-		var type_name := _choose_mob_type(wave_number)
+		if wave_number == 10 and i == 0:
+			_spawn_mob("FinalBoss", 0.0, 0)
+		elif wave_number == 25 and i == 0:
+			_spawn_mob("UltimateDragon", 0.0, 0)
+		elif i > 0 and i <= mob_types.size():
+			_spawn_mob(mob_types[i - 1], 0.0, 0)
 
-		if wave_number >= 5 and wave_number % 5 == 0 and i == 0:
-			type_name = "Boss"
-
-		_spawn_mob(type_name, 0.0, 0)
-		await get_tree().create_timer(0.8).timeout
+		await get_tree().create_timer(0.7).timeout
 
 func _choose_mob_type(wave: int) -> String:
 	var names: Array[String] = ["Basic"]
 	var weights: Array[int] = [100]
 
 	if wave >= 2:
-		names = ["Basic", "Runner"]
-		weights = [70, 30]
+		names.append("Runner")
+		weights.append(35)
 
 	if wave >= 3:
-		names = ["Basic", "Runner", "Tank"]
-		weights = [50, 30, 20]
+		names.append("Tank")
+		weights.append(20)
 
 	if wave >= 4:
-		names = ["Basic", "Runner", "Tank"]
-		weights = [35, 35, 30]
+		names.append("Splitter")
+		weights.append(18)
 
 	if wave >= 5:
-		names.append("Boss")
-		weights.append(10)
+		names.append("Healer")
+		weights.append(12)
 
 	if wave >= 6:
-		names.append("Splitter")
+		names.append("Summoner")
+		weights.append(12)
+
+	if wave >= 7:
+		names.append("Flyer")
 		weights.append(20)
+
+	if wave >= 9:
+		names.append("TankFlyer")
+		weights.append(10)
 
 	var total := 0
 	for weight in weights:
@@ -498,10 +602,20 @@ func _mob_texture_for(type_name: String) -> Texture2D:
 			return runner_mob_image
 		"Tank":
 			return tank_mob_image
-		"Boss":
-			return boss_mob_image
 		"Splitter":
 			return splitter_mob_image
+		"Healer":
+			return healer_mob_image
+		"Summoner":
+			return summoner_mob_image
+		"Flyer":
+			return flyer_mob_image
+		"TankFlyer":
+			return tank_flyer_mob_image
+		"FinalBoss":
+			return final_boss_image
+		"UltimateDragon":
+			return dragon_image
 		_:
 			return null
 
@@ -515,12 +629,15 @@ func _spawn_mob(type_name: String, start_progress: float, split_depth: int) -> v
 		type_name,
 		start_progress,
 		split_depth,
-		_mob_texture_for(type_name)
+		_mob_texture_for(type_name),
+		wave_number
 	)
 	mob.died.connect(_on_mob_died)
 	mob.reached_end.connect(_on_mob_reached_end)
 	mob.split_requested.connect(_on_mob_split_requested)
+	mob.summon_requested.connect(_on_mob_summon_requested)
 	mob.freeze_troops_requested.connect(_on_mob_freeze_troops_requested)
+	mob.fireball_requested.connect(_on_dragon_fireball_requested)
 
 	path.add_child(mob)
 	active_mobs += 1
@@ -544,8 +661,11 @@ func _on_mob_reached_end() -> void:
 	_check_wave_finished()
 
 func _on_mob_split_requested(progress_value: float, next_depth: int) -> void:
-	_spawn_mob("Splitter", progress_value, next_depth)
-	_spawn_mob("Splitter", progress_value, next_depth)
+	_spawn_mob("Splitter", maxf(0.0, progress_value - 28.0), next_depth)
+	_spawn_mob("Splitter", progress_value + 28.0, next_depth)
+
+func _on_mob_summon_requested(progress_value: float) -> void:
+	_spawn_mob("Runner", progress_value + 24.0, 0)
 
 func _on_mob_freeze_troops_requested(
 	center: Vector2,
@@ -557,11 +677,66 @@ func _on_mob_freeze_troops_requested(
 			if troop.global_position.distance_to(center) <= radius:
 				troop.apply_freeze(duration)
 
+func _on_dragon_fireball_requested(
+	start_position: Vector2,
+	target_position: Vector2,
+	radius: float
+) -> void:
+	var fireball := Polygon2D.new()
+	var points := PackedVector2Array()
+
+	for i in range(16):
+		var angle := TAU * float(i) / 16.0
+		points.append(Vector2(cos(angle), sin(angle)) * 18.0)
+
+	fireball.polygon = points
+	fireball.color = Color(1.0, 0.25, 0.05)
+	fireball.z_index = 100
+	add_child(fireball)
+	fireball.global_position = start_position
+
+	var tween := create_tween()
+	tween.tween_property(fireball, "global_position", target_position, 1.0)
+	tween.tween_callback(_dragon_blast.bind(target_position, radius, fireball))
+
+func _dragon_blast(
+	center: Vector2,
+	radius: float,
+	fireball: Polygon2D
+) -> void:
+	for troop in get_tree().get_nodes_in_group("troops"):
+		if not is_instance_valid(troop):
+			continue
+
+		if troop.global_position.distance_to(center) <= radius:
+			placed_tower_positions.erase(troop.global_position)
+
+			if troop == selected_troop:
+				selected_troop = null
+				range_overlay.call("hide_range")
+
+			troop.queue_free()
+
+	if is_instance_valid(fireball):
+		fireball.queue_free()
+
+	_update_hud()
+
 func _check_wave_finished() -> void:
-	if lives > 0 and not spawning_wave and active_mobs == 0:
-		intermission = true
+	if lives <= 0 or spawning_wave or active_mobs > 0:
+		return
+
+	intermission = true
+
+	if wave_number == 10:
+		game_beaten = true
+		result_label.text = "You beat the game! Continue to endless mode or stop here."
+	elif wave_number == 25:
+		result_label.text = "The Ultimate Dragon is defeated. Endless mode continues."
+	else:
 		result_label.text = "Wave %d cleared. Spin or start the next wave." % wave_number
-		_update_hud()
+
+	_update_hud()
 
 func _update_hud() -> void:
 	coin_label.text = "Coins: %d" % coins
@@ -583,6 +758,11 @@ func _update_hud() -> void:
 		or lives <= 0
 	)
 
+	if game_beaten and wave_number == 10 and intermission:
+		next_wave_button.text = "Continue Endless"
+	else:
+		next_wave_button.text = "Start Next Wave"
+
 	next_wave_button.disabled = (
 		not intermission
 		or spawning_wave
@@ -592,3 +772,19 @@ func _update_hud() -> void:
 
 	sell_button.visible = is_instance_valid(selected_troop)
 	sell_button.disabled = not is_instance_valid(selected_troop)
+
+func _process(_delta: float) -> void:
+	if is_instance_valid(selected_troop):
+		_update_range_overlay()
+
+	if dragging_troop:
+		queue_redraw()
+
+func _draw() -> void:
+	if not dragging_troop:
+		return
+
+	var mouse_position := get_global_mouse_position()
+	var preview_color := Color.GREEN if _is_valid_placement(mouse_position) else Color.RED
+	preview_color.a = 0.45
+	draw_circle(to_local(mouse_position), tower_spacing / 2.0, preview_color)
