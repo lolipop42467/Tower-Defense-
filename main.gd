@@ -34,7 +34,7 @@ extends Node2D
 @export var final_boss_image: Texture2D
 @export var dragon_image: Texture2D
 
-const TROOP_WEIGHTS: Array[int] = [4000, 1900, 1100, 800, 900, 800, 499, 1]
+const TROOP_WEIGHTS: Array[int] = [3000, 2000, 1200, 900, 900, 800, 499, 1]
 
 var troop_options: Array[Dictionary] = []
 var coins: int
@@ -68,11 +68,13 @@ var selected_troop: Node2D = null
 @onready var sell_button: Button = $HUD/VBoxContainer/SellTroopButton
 @onready var roulette_display: Control = $HUD/VBoxContainer/RouletteDisplay
 @onready var wheel: Control = $HUD/VBoxContainer/RouletteDisplay/Wheel
+@onready var pointer: Control = $HUD/VBoxContainer/RouletteDisplay/Pointer
 @onready var range_overlay: Control = $HUD/RangeOverlay
+@onready var speed_1x_button: Button = $HUD/VBoxContainer/Speed1xButton
+@onready var speed_2x_button: Button = $HUD/VBoxContainer/Speed2xButton
+@onready var speed_4x_button: Button = $HUD/VBoxContainer/Speed4xButton
+@onready var play_area: Control = $HUD/PlayArea
 
-var speed_1x_button: Button
-var speed_2x_button: Button
-var speed_4x_button: Button
 
 func _ready() -> void:
 	randomize()
@@ -80,15 +82,51 @@ func _ready() -> void:
 	lives = starting_lives
 
 	_build_troop_options()
-	_create_speed_buttons()
 
 	spin_button.pressed.connect(_spin_for_troop)
 	place_button.button_down.connect(_begin_placing_troop)
 	next_wave_button.pressed.connect(_start_next_wave)
 	sell_button.pressed.connect(_sell_selected_troop)
+	speed_1x_button.pressed.connect(_set_game_speed.bind(1.0))
+	speed_2x_button.pressed.connect(_set_game_speed.bind(2.0))
+	speed_4x_button.pressed.connect(_set_game_speed.bind(4.0))
+	get_viewport().size_changed.connect(_layout_hud)
 
 	result_label.text = "Spin or start the next wave."
 	_update_hud()
+	call_deferred("_layout_hud")
+
+
+func _layout_hud() -> void:
+	var viewport_size := get_viewport_rect().size
+	var margin := 12.0
+	var panel_width := minf(340.0, maxf(0.0, play_area.size.x - margin * 2.0))
+	var panel_x := play_area.position.x + play_area.size.x - panel_width - margin
+
+	hud_box.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	hud_box.position = Vector2(panel_x, margin)
+	hud_box.size = Vector2(panel_width, maxf(0.0, viewport_size.y - margin * 2.0))
+
+	roulette_display.custom_minimum_size = Vector2(panel_width, 260.0)
+
+	var wheel_size := minf(220.0, panel_width)
+	wheel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	wheel.custom_minimum_size = Vector2(wheel_size, wheel_size)
+	wheel.size = Vector2(wheel_size, wheel_size)
+	wheel.position = Vector2((panel_width - wheel_size) / 2.0, 24.0)
+
+	call_deferred("_align_wheel_pointer")
+
+
+func _align_wheel_pointer() -> void:
+	pointer.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	pointer.size = Vector2(24.0, 24.0)
+	pointer.position = Vector2(
+		wheel.position.x + (wheel.size.x - pointer.size.x) / 2.0,
+		wheel.position.y - pointer.size.y + 1.0
+	)
+	pointer.z_index = 10
+
 
 func _build_troop_options() -> void:
 	troop_options = [
@@ -214,27 +252,14 @@ func _build_troop_options() -> void:
 		}
 	]
 
-func _create_speed_buttons() -> void:
-	speed_1x_button = Button.new()
-	speed_1x_button.text = "1x Speed"
-	hud_box.add_child(speed_1x_button)
-	speed_1x_button.pressed.connect(_set_game_speed.bind(1.0))
-
-	speed_2x_button = Button.new()
-	speed_2x_button.text = "2x Speed"
-	hud_box.add_child(speed_2x_button)
-	speed_2x_button.pressed.connect(_set_game_speed.bind(2.0))
-
-	speed_4x_button = Button.new()
-	speed_4x_button.text = "4x Speed"
-	hud_box.add_child(speed_4x_button)
-	speed_4x_button.pressed.connect(_set_game_speed.bind(4.0))
 
 func _set_game_speed(speed: float) -> void:
 	Engine.time_scale = speed
 
+
 func _current_spin_cost() -> int:
 	return base_spin_cost + total_spin_price_increase
+
 
 func _spin_for_troop() -> void:
 	if not intermission or spinning:
@@ -265,6 +290,7 @@ func _spin_for_troop() -> void:
 	spinning = false
 	_update_hud()
 
+
 func _pick_weighted_troop_index() -> int:
 	var total_weight := 0
 
@@ -281,35 +307,52 @@ func _pick_weighted_troop_index() -> int:
 
 	return 0
 
+
 func _input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
-		if event.button_index != MOUSE_BUTTON_LEFT:
-			return
+	if not event is InputEventMouseButton:
+		if event is InputEventKey and dragging_troop:
+			if event.pressed and event.keycode == KEY_ESCAPE:
+				dragging_troop = false
+				queue_redraw()
+		return
 
-		if event.pressed:
-			if event.position.x <= 70.0 and event.position.y <= 70.0:
-				_handle_secret_corner_click()
-				return
+	if event.button_index != MOUSE_BUTTON_LEFT:
+		return
 
-			if get_viewport().gui_get_hovered_control() != null:
-				return
-
-			if not dragging_troop:
-				var mouse_position := get_global_mouse_position()
-
-				if _try_collect_coin(mouse_position):
-					return
-
-				_select_troop_at(mouse_position)
-		elif dragging_troop:
+	if not event.pressed:
+		if dragging_troop:
 			dragging_troop = false
 			_try_place_troop()
 			queue_redraw()
+		return
 
-	elif event is InputEventKey and dragging_troop:
-		if event.pressed and event.keycode == KEY_ESCAPE:
-			dragging_troop = false
-			queue_redraw()
+	if event.position.x <= 70.0 and event.position.y <= 70.0:
+		_handle_secret_corner_click()
+		return
+
+	if dragging_troop:
+		return
+
+	var mouse_position := get_global_mouse_position()
+
+	# Check coins before UI hover so a UI control over the playfield
+	# cannot prevent a coin click.
+	if _try_collect_coin(mouse_position):
+		return
+
+	if get_viewport().gui_get_hovered_control() != null:
+		return
+
+	if _select_troop_at(mouse_position):
+		return
+
+	if is_instance_valid(selected_troop):
+		var troop_range := float(selected_troop.get("attack_range"))
+		if selected_troop.global_position.distance_to(mouse_position) > troop_range:
+			selected_troop = null
+			range_overlay.call("hide_range")
+			_update_hud()
+
 
 func _handle_secret_corner_click() -> void:
 	if ruler_secret_used:
@@ -333,10 +376,12 @@ func _handle_secret_corner_click() -> void:
 
 	_update_hud()
 
+
 func _begin_placing_troop() -> void:
 	if intermission and not pending_troop.is_empty():
 		dragging_troop = true
 		queue_redraw()
+
 
 func _try_place_troop() -> void:
 	if tower_scene == null:
@@ -387,17 +432,14 @@ func _try_place_troop() -> void:
 	_update_hud()
 	queue_redraw()
 
+
 func _is_valid_placement(place_position: Vector2) -> bool:
-	var viewport_size := get_viewport_rect().size
-	var canvas_transform := get_viewport().get_canvas_transform()
-	var screen_position: Vector2 = canvas_transform * place_position
-	var field_width := viewport_size.x * 0.316
-	var play_area := Rect2(Vector2.ZERO, Vector2(field_width, viewport_size.y))
+	var mouse_in_play_area: Vector2 = (
+		play_area.get_global_transform_with_canvas().affine_inverse()
+		* get_viewport().get_mouse_position()
+	)
 
-	if not play_area.has_point(screen_position):
-		return false
-
-	if get_viewport().gui_get_hovered_control() != null:
+	if not Rect2(Vector2.ZERO, play_area.size).has_point(mouse_in_play_area):
 		return false
 
 	if path.curve == null:
@@ -415,6 +457,7 @@ func _is_valid_placement(place_position: Vector2) -> bool:
 			return false
 
 	return true
+
 
 func _try_collect_coin(world_position: Vector2) -> bool:
 	var closest_coin: Node2D = null
@@ -437,6 +480,7 @@ func _try_collect_coin(world_position: Vector2) -> bool:
 	closest_coin.call("collect")
 	return true
 
+
 func _spawn_coin_drop(amount: int, drop_position: Vector2) -> void:
 	var coin = preload("res://coin_drop.gd").new()
 	coin.amount = amount
@@ -444,14 +488,16 @@ func _spawn_coin_drop(amount: int, drop_position: Vector2) -> void:
 	add_child(coin)
 	coin.global_position = drop_position
 
+
 func _on_coin_collected(amount: int) -> void:
 	coins += amount
 	result_label.text = "Collected %d coins." % amount
 	_update_hud()
 
-func _select_troop_at(world_position: Vector2) -> void:
-	selected_troop = null
-	var closest_distance := 48.0
+
+func _select_troop_at(world_position: Vector2) -> bool:
+	var closest_troop: Node2D = null
+	var closest_distance: float = 48.0
 
 	for node in get_tree().get_nodes_in_group("troops"):
 		if not is_instance_valid(node) or not node is Node2D:
@@ -462,10 +508,20 @@ func _select_troop_at(world_position: Vector2) -> void:
 
 		if distance < closest_distance:
 			closest_distance = distance
-			selected_troop = troop
+			closest_troop = troop
 
+	if closest_troop == null:
+		return false
+
+	selected_troop = closest_troop
+	result_label.text = "%s | Range: %.0f" % [
+		str(selected_troop.get("troop_name")),
+		float(selected_troop.get("attack_range"))
+	]
 	_update_range_overlay()
 	_update_hud()
+	return true
+
 
 func _update_range_overlay() -> void:
 	if not is_instance_valid(selected_troop):
@@ -478,6 +534,7 @@ func _update_range_overlay() -> void:
 	var screen_radius := canvas_transform.basis_xform(Vector2(troop_range, 0.0)).length()
 
 	range_overlay.call("show_range", screen_position, screen_radius)
+
 
 func _sell_selected_troop() -> void:
 	if not is_instance_valid(selected_troop):
@@ -495,6 +552,7 @@ func _sell_selected_troop() -> void:
 	range_overlay.call("hide_range")
 	result_label.text = "Troop sold for %d coins." % refund
 	_update_hud()
+
 
 func _start_next_wave() -> void:
 	if not intermission or lives <= 0 or not pending_troop.is_empty():
@@ -518,6 +576,7 @@ func _start_next_wave() -> void:
 
 	spawning_wave = false
 	_check_wave_finished()
+
 
 func _spawn_wave() -> void:
 	var mob_count := mini(5 + wave_number * 2, 30)
@@ -547,6 +606,7 @@ func _spawn_wave() -> void:
 			_spawn_mob(mob_types[i - 1], 0.0, 0)
 
 		await get_tree().create_timer(0.7).timeout
+
 
 func _choose_mob_type(wave: int) -> String:
 	var names: Array[String] = ["Basic"]
@@ -594,6 +654,7 @@ func _choose_mob_type(wave: int) -> String:
 
 	return "Basic"
 
+
 func _mob_texture_for(type_name: String) -> Texture2D:
 	match type_name:
 		"Basic":
@@ -619,6 +680,7 @@ func _mob_texture_for(type_name: String) -> Texture2D:
 		_:
 			return null
 
+
 func _spawn_mob(type_name: String, start_progress: float, split_depth: int) -> void:
 	if mob_scene == null:
 		push_error("Assign mob_scene to mob.tscn on Main.")
@@ -642,11 +704,13 @@ func _spawn_mob(type_name: String, start_progress: float, split_depth: int) -> v
 	path.add_child(mob)
 	active_mobs += 1
 
+
 func _on_mob_died(drop_amount: int, drop_position: Vector2) -> void:
 	_spawn_coin_drop(drop_amount, drop_position)
 	active_mobs = maxi(0, active_mobs - 1)
 	_update_hud()
 	_check_wave_finished()
+
 
 func _on_mob_reached_end() -> void:
 	lives -= 1
@@ -660,12 +724,15 @@ func _on_mob_reached_end() -> void:
 	_update_hud()
 	_check_wave_finished()
 
+
 func _on_mob_split_requested(progress_value: float, next_depth: int) -> void:
 	_spawn_mob("Splitter", maxf(0.0, progress_value - 28.0), next_depth)
 	_spawn_mob("Splitter", progress_value + 28.0, next_depth)
 
+
 func _on_mob_summon_requested(progress_value: float) -> void:
 	_spawn_mob("Runner", progress_value + 24.0, 0)
+
 
 func _on_mob_freeze_troops_requested(
 	center: Vector2,
@@ -676,6 +743,7 @@ func _on_mob_freeze_troops_requested(
 		if is_instance_valid(troop):
 			if troop.global_position.distance_to(center) <= radius:
 				troop.apply_freeze(duration)
+
 
 func _on_dragon_fireball_requested(
 	start_position: Vector2,
@@ -698,6 +766,7 @@ func _on_dragon_fireball_requested(
 	var tween := create_tween()
 	tween.tween_property(fireball, "global_position", target_position, 1.0)
 	tween.tween_callback(_dragon_blast.bind(target_position, radius, fireball))
+
 
 func _dragon_blast(
 	center: Vector2,
@@ -722,6 +791,7 @@ func _dragon_blast(
 
 	_update_hud()
 
+
 func _check_wave_finished() -> void:
 	if lives <= 0 or spawning_wave or active_mobs > 0:
 		return
@@ -737,6 +807,7 @@ func _check_wave_finished() -> void:
 		result_label.text = "Wave %d cleared. Spin or start the next wave." % wave_number
 
 	_update_hud()
+
 
 func _update_hud() -> void:
 	coin_label.text = "Coins: %d" % coins
@@ -773,12 +844,14 @@ func _update_hud() -> void:
 	sell_button.visible = is_instance_valid(selected_troop)
 	sell_button.disabled = not is_instance_valid(selected_troop)
 
+
 func _process(_delta: float) -> void:
 	if is_instance_valid(selected_troop):
 		_update_range_overlay()
 
 	if dragging_troop:
 		queue_redraw()
+
 
 func _draw() -> void:
 	if not dragging_troop:

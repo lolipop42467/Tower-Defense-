@@ -280,29 +280,33 @@ func _start_second_phase() -> void:
 	summon_requested.emit(progress + 20.0)
 
 func _get_coin_stack() -> int:
+	var standard_wave_bonus: int = roundi(float(wave_number) * 2.5)
+	var heavy_wave_bonus: int = roundi(float(wave_number) * 3.5)
+
 	match mob_type:
 		"Basic":
-			return randi_range(2, 4) + wave_number * 2
+			return randi_range(3, 5) + standard_wave_bonus
 		"Runner":
-			return randi_range(3, 5) + wave_number * 2
+			return randi_range(4, 6) + standard_wave_bonus
 		"Tank":
-			return randi_range(7, 11) + wave_number * 3
+			return randi_range(8, 12) + heavy_wave_bonus
 		"Splitter":
-			return randi_range(1, 2) + wave_number * 2
+			return randi_range(2, 3) + standard_wave_bonus
 		"Healer":
-			return randi_range(4, 7) + wave_number * 2
+			return randi_range(5, 8) + standard_wave_bonus
 		"Summoner":
-			return randi_range(6, 9) + wave_number * 2
+			return randi_range(7, 10) + standard_wave_bonus
 		"Flyer":
-			return randi_range(3, 5) + wave_number * 2
+			return randi_range(4, 6) + standard_wave_bonus
 		"TankFlyer":
-			return randi_range(8, 12) + wave_number * 3
+			return randi_range(9, 13) + heavy_wave_bonus
 		"FinalBoss":
-			return 100 + wave_number * 10
+			return 120 + wave_number * 12
 		"UltimateDragon":
-			return 200 + wave_number * 12
+			return 240 + wave_number * 15
 		_:
-			return 2 + wave_number
+			return 3 + standard_wave_bonus
+			
 
 func _show_damage_number(amount: int) -> void:
 	var label := Label.new()

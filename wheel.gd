@@ -12,10 +12,10 @@ const TROOP_NAMES: Array[String] = [
 ]
 
 const TROOP_WEIGHTS: Array[int] = [
-	4000,
-	1900,
-	1100,
-	800,
+	3000,
+	2000,
+	1200,
+	900,
 	900,
 	800,
 	499,
@@ -155,3 +155,5 @@ func spin_to(winning_index: int) -> void:
 
 	rotation = fposmod(rotation, TAU)
 	is_spinning = false
+	
+	
