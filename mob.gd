@@ -26,6 +26,7 @@ var slow_multiplier: float = 1.0
 var healer_timer: float = 3.0
 var summon_timer: float = 5.0
 var special_timer: float = 6.0
+var wave_health_scale := 1.0 + float(maxi(0, wave_number - 1)) * 0.09
 
 @onready var health_bar: ProgressBar = $HealthBar
 @onready var sprite: Sprite2D = $Sprite2D
@@ -280,29 +281,32 @@ func _start_second_phase() -> void:
 	summon_requested.emit(progress + 20.0)
 
 func _get_coin_stack() -> int:
+	var wave_bonus: int = roundi(float(wave_number) * 1.0)
+	var heavy_bonus: int = roundi(float(wave_number) * 1.5)
+
 	match mob_type:
 		"Basic":
-			return randi_range(2, 4) + wave_number * 2
+			return randi_range(2, 4) + wave_bonus
 		"Runner":
-			return randi_range(3, 5) + wave_number * 2
+			return randi_range(3, 5) + wave_bonus
 		"Tank":
-			return randi_range(7, 11) + wave_number * 3
+			return randi_range(6, 9) + heavy_bonus
 		"Splitter":
-			return randi_range(1, 2) + wave_number * 2
+			return randi_range(1, 2) + wave_bonus
 		"Healer":
-			return randi_range(4, 7) + wave_number * 2
+			return randi_range(4, 6) + wave_bonus
 		"Summoner":
-			return randi_range(6, 9) + wave_number * 2
+			return randi_range(5, 8) + wave_bonus
 		"Flyer":
-			return randi_range(3, 5) + wave_number * 2
+			return randi_range(3, 5) + wave_bonus
 		"TankFlyer":
-			return randi_range(8, 12) + wave_number * 3
+			return randi_range(7, 10) + heavy_bonus
 		"FinalBoss":
-			return 100 + wave_number * 10
+			return 90 + wave_number * 8
 		"UltimateDragon":
-			return 200 + wave_number * 12
+			return 180 + wave_number * 10
 		_:
-			return 2 + wave_number
+			return 2 + wave_bonus
 
 func _show_damage_number(amount: int) -> void:
 	var label := Label.new()
