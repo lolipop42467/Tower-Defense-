@@ -1,9 +1,11 @@
 [gd_scene format=3 uid="uid://dek0vey8fbb4t"]
 
+[ext_resource type="Script" uid="uid://blw3f4fvdijl1" path="res://diescreen.gd" id="1_1y61d"]
 [ext_resource type="Texture2D" uid="uid://c3ay0ou4hs6u4" path="res://6928fe91-8e39-4bb0-a75c-194c9ed23f2a.png" id="1_fptfh"]
 [ext_resource type="FontFile" uid="uid://depnl5ye6dt6e" path="res://confidence-font/ConfidenceRegular-8O3BB.ttf" id="2_51lr7"]
 
 [node name="CanvasLayer" type="CanvasLayer" unique_id=1596984958]
+script = ExtResource("1_1y61d")
 
 [node name="Background" type="Sprite2D" parent="." unique_id=1621374335]
 modulate = Color(0.4172351, 0.20655659, 0.13115603, 1)
@@ -25,7 +27,7 @@ offset_top = 544.0
 offset_right = 940.0
 offset_bottom = 1506.0
 
-[node name="Label" type="Label" parent="." unique_id=1731328296]
+[node name="Game Over" type="Label" parent="." unique_id=1731328296]
 offset_left = 353.0
 offset_top = 218.0
 offset_right = 923.0
@@ -35,16 +37,62 @@ theme_override_fonts/font = ExtResource("2_51lr7")
 theme_override_font_sizes/font_size = 165
 text = "Game Over!"
 
-[node name="Button" type="Button" parent="." unique_id=1587596723]
-offset_left = 402.0
-offset_top = 1612.0
-offset_right = 694.0
-offset_bottom = 1694.0
+[node name="Play Again" type="Button" parent="." unique_id=1411280599]
+offset_left = 366.0
+offset_top = 1567.0
+offset_right = 742.0
+offset_bottom = 1686.0
+theme_override_font_sizes/font_size = 40
 text = "Play Again"
 
-[node name="Button2" type="Button" parent="." unique_id=980076693]
-offset_left = 402.0
-offset_top = 1756.0
-offset_right = 694.0
-offset_bottom = 1838.0
+[node name="Quit" type="Button" parent="." unique_id=980076693]
+offset_left = 366.0
+offset_top = 1839.0
+offset_right = 742.0
+offset_bottom = 1958.0
+theme_override_font_sizes/font_size = 40
 text = "Quit"
+
+[node name="Main Menu" type="Button" parent="." unique_id=989780369]
+offset_left = 366.0
+offset_top = 1703.0
+offset_right = 742.0
+offset_bottom = 1822.0
+theme_override_font_sizes/font_size = 40
+text = "Main Menu"
+
+[node name="Stat1" type="Label" parent="." unique_id=117662258]
+anchors_preset = -1
+anchor_left = 0.23200001
+anchor_top = 0.178
+anchor_right = 0.23200001
+anchor_bottom = 0.178
+offset_left = -421.56
+offset_top = 292.24
+offset_right = 13.439987
+offset_bottom = 401.24
+theme_override_font_sizes/font_size = 38
+
+[node name="Stat2" type="Label" parent="." unique_id=1643745856]
+anchors_preset = -1
+anchor_left = 0.23200001
+anchor_top = 0.178
+anchor_right = 0.23200001
+anchor_bottom = 0.178
+offset_left = -421.56
+offset_top = 516.24
+offset_right = 13.439987
+offset_bottom = 625.24
+theme_override_font_sizes/font_size = 38
+
+[node name="Stat3" type="Label" parent="." unique_id=363613317]
+anchors_preset = -1
+anchor_left = 0.23200001
+anchor_top = 0.178
+anchor_right = 0.23200001
+anchor_bottom = 0.178
+offset_left = -421.56
+offset_top = 732.24
+offset_right = 13.439987
+offset_bottom = 841.24
+theme_override_font_sizes/font_size = 38

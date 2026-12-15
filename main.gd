@@ -57,6 +57,8 @@ var pending_troop: Dictionary = {}
 var placed_tower_positions: Array[Vector2] = []
 var selected_troop: Node2D = null
 
+
+
 @onready var path: Path2D = $Path2D
 @onready var hud_box: VBoxContainer = $HUD/VBoxContainer
 @onready var coin_label: Label = $HUD/VBoxContainer/CoinLabel
@@ -81,6 +83,8 @@ func _ready() -> void:
 	randomize()
 	coins = starting_coins
 	lives = starting_lives
+	RunStats.reset_run()
+
 
 	_build_troop_options()
 
@@ -493,9 +497,9 @@ func _spawn_coin_drop(amount: int, drop_position: Vector2) -> void:
 
 func _on_coin_collected(amount: int) -> void:
 	coins += amount
+	RunStats.coins_collected += amount
 	result_label.text = "Collected %d coins." % amount
 	_update_hud()
-
 
 func _select_troop_at(world_position: Vector2) -> bool:
 	var closest_troop: Node2D = null
@@ -721,7 +725,8 @@ func _on_mob_reached_end() -> void:
 	if lives <= 0:
 		intermission = false
 		spawning_wave = false
-		result_label.text = "Game Over"
+		get_tree().change_scene_to_file("res://diescreen.tscn")
+		return
 
 	_update_hud()
 	_check_wave_finished()
@@ -795,10 +800,13 @@ func _dragon_blast(
 
 
 func _check_wave_finished() -> void:
-	if lives <= 0 or spawning_wave or active_mobs > 0:
+	if lives <= 0 or spawning_wave or active_mobs > 0 or intermission:
 		return
-
+		
+	RunStats.waves_completed += 1
+	
 	intermission = true
+
 
 	if wave_number == 10:
 		game_beaten = true

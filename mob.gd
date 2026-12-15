@@ -252,6 +252,29 @@ func take_damage(amount: int) -> void:
 	if finished:
 		return
 
+	var old_health: int = health
+	health = maxi(0, health - amount)
+
+	var damage_applied: int = old_health - health
+	RunStats.damage_dealt += damage_applied
+	health_bar.value = health
+	_update_health_number()
+	_show_damage_number(damage_applied)
+
+	if mob_type == "FinalBoss" and not phase_two and health <= max_health / 2:
+		_start_second_phase()
+
+	if health <= 0:
+		finished = true
+
+		if mob_type == "Splitter" and split_depth < 2:
+			split_requested.emit(progress, split_depth + 1)
+
+		died.emit(_get_coin_stack(), global_position)
+		queue_free()
+		
+		
+
 	health -= amount
 	health_bar.value = maxf(health, 0)
 	_update_health_number()
