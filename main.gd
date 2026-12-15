@@ -4,12 +4,12 @@ extends Node2D
 @export var tower_scene: PackedScene
 
 @export_group("Game Balance")
-@export var base_spin_cost: int = 50
-@export var spin_cost_increase_per_round: int = 15
 @export var path_clearance: float = 70.0
 @export var tower_spacing: float = 48.0
 @export var starting_coins: int = 100
 @export var starting_lives: int = 10
+@export var base_spin_cost: int = 70
+@export var spin_cost_increase_per_round: int = 20
 
 @export_group("Troop Images")
 @export var scout_image: Texture2D
@@ -74,6 +74,7 @@ var selected_troop: Node2D = null
 @onready var speed_2x_button: Button = $HUD/VBoxContainer/Speed2xButton
 @onready var speed_4x_button: Button = $HUD/VBoxContainer/Speed4xButton
 @onready var play_area: Control = $HUD/PlayArea
+
 
 
 func _ready() -> void:
