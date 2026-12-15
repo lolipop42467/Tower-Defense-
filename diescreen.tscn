@@ -1,0 +1,50 @@
+[gd_scene format=3 uid="uid://dek0vey8fbb4t"]
+
+[ext_resource type="Texture2D" uid="uid://c3ay0ou4hs6u4" path="res://6928fe91-8e39-4bb0-a75c-194c9ed23f2a.png" id="1_fptfh"]
+[ext_resource type="FontFile" uid="uid://depnl5ye6dt6e" path="res://confidence-font/ConfidenceRegular-8O3BB.ttf" id="2_51lr7"]
+
+[node name="CanvasLayer" type="CanvasLayer" unique_id=1596984958]
+
+[node name="Background" type="Sprite2D" parent="." unique_id=1621374335]
+modulate = Color(0.4172351, 0.20655659, 0.13115603, 1)
+position = Vector2(540.025, 993.8038)
+scale = Vector2(1.1540382, 1.1803873)
+texture = ExtResource("1_fptfh")
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1217122122]
+modulate = Color(0, 0, 0, 1)
+offset_left = 146.0
+offset_top = 144.0
+offset_right = 940.0
+offset_bottom = 455.0
+
+[node name="PanelContainer2" type="PanelContainer" parent="." unique_id=553459281]
+modulate = Color(0, 0, 0, 1)
+offset_left = 146.0
+offset_top = 544.0
+offset_right = 940.0
+offset_bottom = 1506.0
+
+[node name="Label" type="Label" parent="." unique_id=1731328296]
+offset_left = 353.0
+offset_top = 218.0
+offset_right = 923.0
+offset_bottom = 431.0
+theme_override_colors/font_color = Color(0.9091629, 0.18255135, 0.07671822, 1)
+theme_override_fonts/font = ExtResource("2_51lr7")
+theme_override_font_sizes/font_size = 165
+text = "Game Over!"
+
+[node name="Button" type="Button" parent="." unique_id=1587596723]
+offset_left = 402.0
+offset_top = 1612.0
+offset_right = 694.0
+offset_bottom = 1694.0
+text = "Play Again"
+
+[node name="Button2" type="Button" parent="." unique_id=980076693]
+offset_left = 402.0
+offset_top = 1756.0
+offset_right = 694.0
+offset_bottom = 1838.0
+text = "Quit"
