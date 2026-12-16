@@ -111,7 +111,6 @@ func _ready() -> void:
 		sprite.scale = Vector2(2.0, 2.0)
 
 	_create_health_number()
-	_update_look()
 
 func _create_health_number() -> void:
 	health_number = Label.new()
@@ -129,28 +128,7 @@ func _update_health_number() -> void:
 	if is_instance_valid(health_number):
 		health_number.text = str(health)
 
-func _update_look() -> void:
-	match mob_type:
-		"Runner":
-			sprite.modulate = Color(1.0, 0.85, 0.35)
-		"Tank":
-			sprite.modulate = Color(0.45, 0.8, 0.4)
-		"Splitter":
-			sprite.modulate = Color(0.3, 0.9, 0.85)
-		"Healer":
-			sprite.modulate = Color(0.45, 1.0, 0.55)
-		"Summoner":
-			sprite.modulate = Color(0.75, 0.4, 1.0)
-		"Flyer":
-			sprite.modulate = Color(0.45, 0.85, 1.0)
-		"TankFlyer":
-			sprite.modulate = Color(0.35, 0.65, 0.9)
-		"FinalBoss":
-			sprite.modulate = Color(0.8, 0.25, 0.25)
-		"UltimateDragon":
-			sprite.modulate = Color(1.0, 0.25, 0.05)
-		_:
-			sprite.modulate = Color.WHITE
+
 
 func _process(delta: float) -> void:
 	if finished:

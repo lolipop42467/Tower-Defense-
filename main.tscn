@@ -5,14 +5,30 @@
 [ext_resource type="Script" uid="uid://b228qbsoesmrh" path="res://tower.gd" id="3_272bh"]
 [ext_resource type="Texture2D" uid="uid://eeq8xk850btr" path="res://tamba-removebg-preview.png" id="4_5vw27"]
 [ext_resource type="Texture2D" uid="uid://c3ay0ou4hs6u4" path="res://6928fe91-8e39-4bb0-a75c-194c9ed23f2a.png" id="5_5vw27"]
-[ext_resource type="Texture2D" uid="uid://bicj56tg0mjtk" path="res://IMG_5986-removebg-preview (1).png" id="5_dg77c"]
 [ext_resource type="Script" uid="uid://c38h31n2wyyxj" path="res://wheel.gd" id="5_lquwl"]
-[ext_resource type="Texture2D" uid="uid://bw3afmg6i7kuy" path="res://IMG_3148-removebg-preview.png" id="6_ycdy4"]
+[ext_resource type="Texture2D" uid="uid://doll1s1dpkh84" path="res://godot_sprites_transparent_256px/troop_scout.png" id="5_qsp4k"]
+[ext_resource type="Texture2D" uid="uid://bnyhxyihowgqs" path="res://godot_sprites_transparent_256px/troop_custom_ninja.png" id="6_kq58d"]
 [ext_resource type="PackedScene" uid="uid://cppv6e735qqul" path="res://base.tscn" id="7_5vw27"]
 [ext_resource type="Script" uid="uid://h6lqfdq162po" path="res://range_overlay.gd" id="7_kek77"]
-[ext_resource type="Texture2D" uid="uid://ig8mux5vskbb" path="res://IMG_5863-removebg-preview.png" id="7_w48qg"]
+[ext_resource type="Texture2D" uid="uid://cy18ypgeou4k4" path="res://godot_sprites_transparent_256px/troop_custom_knight.png" id="7_seu75"]
+[ext_resource type="Texture2D" uid="uid://cnsx4idnt34lt" path="res://troop_custom_scifi.png" id="8_htxhm"]
 [ext_resource type="Script" uid="uid://dqayhu4tqq22d" path="res://base.gd" id="8_kek77"]
+[ext_resource type="Texture2D" uid="uid://bwk1nmgfqnyb4" path="res://godot_sprites_transparent_256px/troop_wizard.png" id="9_jq2sk"]
 [ext_resource type="Script" uid="uid://0ldd6jt2m3xc" path="res://pointer.gd" id="9_ycdy4"]
+[ext_resource type="Texture2D" uid="uid://bp7cm8bf68tk5" path="res://godot_sprites_transparent_256px/troop_brute.png" id="10_4k2k6"]
+[ext_resource type="Texture2D" uid="uid://cb1ypvnsx72ai" path="res://godot_sprites_transparent_256px/troop_punisher.png" id="11_0rl1p"]
+[ext_resource type="Texture2D" uid="uid://d4htt6ubr1rha" path="res://godot_sprites_transparent_256px/troop_ruler.png" id="12_ok6jj"]
+[ext_resource type="Texture2D" uid="uid://cljmxv1isyi4h" path="res://godot_sprites_transparent_256px/mob_basic.png" id="13_facbu"]
+[ext_resource type="Texture2D" uid="uid://boat1fwvp4xi6" path="res://godot_sprites_transparent_256px/troop_custom_speedster.png" id="14_b1qrp"]
+[ext_resource type="Texture2D" uid="uid://csrvhnhnl40sd" path="res://godot_sprites_transparent_256px/mob_tank.png" id="15_come4"]
+[ext_resource type="Texture2D" uid="uid://cnguaqev1jfda" path="res://troop_brute_medieval.png" id="16_h8e4i"]
+[ext_resource type="Texture2D" uid="uid://clb0xch0yuhb6" path="res://godot_sprites_transparent_256px/mob_splitter.png" id="17_4lmeg"]
+[ext_resource type="Texture2D" uid="uid://baxkyad13i1wv" path="res://godot_sprites_transparent_256px/mob_healer.png" id="18_0cp0l"]
+[ext_resource type="Texture2D" uid="uid://dywdr3hfelj16" path="res://godot_sprites_transparent_256px/mob_summoner.png" id="19_d2t1y"]
+[ext_resource type="Texture2D" uid="uid://yumxemj1bcux" path="res://godot_sprites_transparent_256px/mob_flyer.png" id="20_gngh3"]
+[ext_resource type="Texture2D" uid="uid://6mxkrg3o1eny" path="res://godot_sprites_transparent_256px/mob_tank_flyer.png" id="21_0n3wm"]
+[ext_resource type="Texture2D" uid="uid://dmer1ty7pj3h3" path="res://godot_sprites_transparent_256px/mob_final_boss.png" id="22_qnost"]
+[ext_resource type="Texture2D" uid="uid://dwp8p37katn6r" path="res://godot_sprites_transparent_256px/mob_ultimate_dragon.png" id="23_wnkbs"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_emvg2"]
 radius = 72.0
@@ -44,11 +60,25 @@ script = ExtResource("1_h2yge")
 mob_scene = ExtResource("2_1bvp3")
 tower_scene = SubResource("PackedScene_kek77")
 base_spin_cost = 30
-ninja_image = ExtResource("5_dg77c")
-brute_image = ExtResource("4_5vw27")
-basic_mob_image = ExtResource("6_ycdy4")
-runner_mob_image = ExtResource("5_dg77c")
-tank_mob_image = ExtResource("7_w48qg")
+scout_image = ExtResource("5_qsp4k")
+ninja_image = ExtResource("6_kq58d")
+brute_image = ExtResource("7_seu75")
+sniper_image = ExtResource("8_htxhm")
+wizard_image = ExtResource("9_jq2sk")
+punisher_image = ExtResource("11_0rl1p")
+stunner_image = ExtResource("10_4k2k6")
+ruler_image = ExtResource("12_ok6jj")
+basic_mob_image = ExtResource("13_facbu")
+runner_mob_image = ExtResource("14_b1qrp")
+tank_mob_image = ExtResource("15_come4")
+boss_mob_image = ExtResource("16_h8e4i")
+splitter_mob_image = ExtResource("17_4lmeg")
+healer_mob_image = ExtResource("18_0cp0l")
+summoner_mob_image = ExtResource("19_d2t1y")
+flyer_mob_image = ExtResource("20_gngh3")
+tank_flyer_mob_image = ExtResource("21_0n3wm")
+final_boss_image = ExtResource("22_qnost")
+dragon_image = ExtResource("23_wnkbs")
 
 [node name="Background" type="Sprite2D" parent="." unique_id=552846031]
 position = Vector2(541, 989)

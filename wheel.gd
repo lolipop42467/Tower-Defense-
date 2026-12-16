@@ -7,7 +7,6 @@ const TROOP_NAMES: Array[String] = [
 	"Sniper",
 	"Wizard",
 	"Punisher",
-	"Stunner",
 	"The Ruler"
 ]
 
@@ -18,7 +17,6 @@ const TROOP_WEIGHTS: Array[int] = [
 	900,
 	900,
 	800,
-	499,
 	1
 ]
 

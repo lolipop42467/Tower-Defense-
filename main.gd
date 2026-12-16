@@ -227,9 +227,9 @@ func _build_troop_options() -> void:
 		},
 		{
 			"name": "Stunner",
-			"damage": 8,
+			"damage": 10,
 			"fire_interval": 2.2,
-			"attack_range": 100.0,
+			"attack_range": 150.0,
 			"color": Color(1.0, 0.8, 0.35),
 			"texture": stunner_image,
 			"attack_type": "stun",
