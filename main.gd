@@ -76,7 +76,7 @@ var selected_troop: Node2D = null
 @onready var speed_2x_button: Button = $HUD/VBoxContainer/Speed2xButton
 @onready var speed_4x_button: Button = $HUD/VBoxContainer/Speed4xButton
 @onready var play_area: Control = $HUD/PlayArea
-
+var quit_button := Button.new()
 
 
 func _ready() -> void:
@@ -96,6 +96,9 @@ func _ready() -> void:
 	speed_2x_button.pressed.connect(_set_game_speed.bind(2.0))
 	speed_4x_button.pressed.connect(_set_game_speed.bind(4.0))
 	get_viewport().size_changed.connect(_layout_hud)
+	quit_button.text = "Quit"
+	hud_box.add_child(quit_button)
+	quit_button.pressed.connect(func(): get_tree().quit())
 
 	result_label.text = "Spin or start the next wave."
 	_update_hud()
