@@ -23,9 +23,9 @@ offset_bottom = 455.0
 [node name="PanelContainer2" type="PanelContainer" parent="." unique_id=553459281]
 modulate = Color(0, 0, 0, 1)
 offset_left = 146.0
-offset_top = 544.0
+offset_top = 520.0
 offset_right = 940.0
-offset_bottom = 1506.0
+offset_bottom = 1482.0
 
 [node name="Game Over" type="Label" parent="." unique_id=1731328296]
 offset_left = 353.0
@@ -39,25 +39,25 @@ text = "Game Over!"
 
 [node name="Play Again" type="Button" parent="." unique_id=1411280599]
 offset_left = 366.0
-offset_top = 1567.0
+offset_top = 1519.0
 offset_right = 742.0
-offset_bottom = 1686.0
+offset_bottom = 1638.0
 theme_override_font_sizes/font_size = 40
 text = "Play Again"
 
 [node name="Quit" type="Button" parent="." unique_id=980076693]
 offset_left = 366.0
-offset_top = 1839.0
+offset_top = 1791.0
 offset_right = 742.0
-offset_bottom = 1958.0
+offset_bottom = 1910.0
 theme_override_font_sizes/font_size = 40
 text = "Quit"
 
 [node name="Main Menu" type="Button" parent="." unique_id=989780369]
 offset_left = 366.0
-offset_top = 1703.0
+offset_top = 1655.0
 offset_right = 742.0
-offset_bottom = 1822.0
+offset_bottom = 1774.0
 theme_override_font_sizes/font_size = 40
 text = "Main Menu"
 
