@@ -8,8 +8,8 @@
 [node name="CanvasLayer" type="CanvasLayer" unique_id=162344163]
 
 [node name="Background" type="Sprite2D" parent="." unique_id=722288472]
-position = Vector2(979.99994, 947.00006)
-scale = Vector2(2.1118894, 1.171347)
+position = Vector2(536.178, 955.37695)
+scale = Vector2(1.1685908, 1.1813673)
 texture = ExtResource("1_1yvcn")
 
 [node name="Label" type="Label" parent="." unique_id=1456008924]
